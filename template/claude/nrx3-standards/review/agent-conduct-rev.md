@@ -53,10 +53,13 @@ How to run the reviews AG-37 requires. A slice review includes the logic two age
 both have written. A whole-repository review:
 
 1. Split the repository into areas of about 5,000 lines at most, one reviewer per area.
-2. Give each reviewer the rules, the accepted ADRs and the specification of its area, never a summary of the work:
-   a summary carries the author's view.
+2. Give each reviewer the rules, the accepted ADRs, the specification of its area and the list of the human's
+   decisions that apply (so they are not raised again), never a summary of the work: a summary carries the author's
+   view.
 3. Each reviewer reports with the format of `standards-reviewer`, on its whole area, not only on changed lines.
 4. Check every finding in the code before fixing it; drop those that do not hold.
 5. Sort the findings: blocking, non-blocking, and decisions for the human (any finding that changes a requirement or
    an accepted decision).
-6. Fix, then have the fixes reviewed.
+6. Fix, then have the fixes reviewed. Repeat until a round finds nothing blocking or non-blocking. A point no
+   rule, specification or decision settles is a preference, not a finding: it goes to the human as a suggestion
+   only when it matters.

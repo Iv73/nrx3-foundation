@@ -191,6 +191,24 @@ def check_sql(files, root, timeout, config, report):
     has_config = (root / ".sqlfluff").exists()
     cmd = [tool, "lint", *rel(files, root)] + ([] if has_config else ["--dialect", config.get("sqlDialect", "tsql")])
     report.result("sqlfluff lint", *c.run(cmd, root, timeout))
+    check_migrations(files, root, timeout, config, report)
+
+
+def check_migrations(files, root, timeout, config, report):
+    """PG-24: once released, PostgreSQL migrations on tables in use must not hold long locks (Squawk)."""
+    globs = config.get("migrations") or []
+    if (config.get("lifecycle") != "released" or "postgresql" not in config.get("programmingLanguages", [])
+            or not globs):
+        return
+    patterns = [c.glob_regex(g) for g in globs]
+    migrations = [f for f in files if any(p.match(c.relative(f, root) or "") for p in patterns)]
+    if not migrations:
+        return
+    tool = c.which("squawk")
+    if not tool:
+        return report.missing("squawk", "PostgreSQL migrations (PG-24; pip install squawk-cli)")
+    code, output = c.run([tool, "--reporter", "gcc", *rel(migrations, root)], root, timeout)
+    report.result("squawk, locks in PostgreSQL migrations (PG-24; line numbers start at 0)", code, output)
 
 
 def run_verify_commands(commands: list, root: Path, timeout: int, report: Report) -> None:

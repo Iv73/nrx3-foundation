@@ -16,4 +16,5 @@ Rules and IDs: `.claude/rules/nrx3-standards/react-dev.md`. Also apply `ts-js-re
 
 ESLint with `eslint-plugin-react-hooks` (Rules of Hooks, exhaustive dependencies, compiler diagnostics), after
 each edit and at stop. It checks every rule marked `[tool]` in `react-dev.md` (RX-01, RX-02, RX-05, RX-06,
-RX-08 to RX-10).
+RX-08 to RX-10). `eslint-plugin-jsx-a11y-x` checks the accessibility basics of CQ-37 (text alternatives, labels,
+keyboard handlers, valid ARIA).

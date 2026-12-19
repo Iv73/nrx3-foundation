@@ -38,11 +38,11 @@ code, scope, hidden problems and the Definition of Done are ruled once, in `AGEN
   [CC] [CLEAN]
 - **CQ-07** [tool: Go, Rust] MUST: No boolean parameter that switches the routine's mode. Split the routine, or use an enum or a
   named option. [CC] [CLEAN]
-- **CQ-08** [tool: Rust] SHOULD: Keep parameter lists short. Group parameters that travel together into a type. [CC] [CLEAN]
+- **CQ-08** [tool: Rust, TS] SHOULD: Keep parameter lists short. Group parameters that travel together into a type. [CC] [CLEAN]
 - **CQ-09** MUST: No hidden side effects. A routine does what its name says and nothing a caller would not expect.
   [CC] [CLEAN]
-- **CQ-10** [tool: Rust] SHOULD: Prefer guard clauses to deep nesting, so the normal path is easy to find. [CC]
-- **CQ-11** [tool: Rust] SHOULD: Keep routines small. Split a routine that mixes setup, validation, computation and side
+- **CQ-10** [tool: Rust, TS] SHOULD: Prefer guard clauses to deep nesting, so the normal path is easy to find. [CC]
+- **CQ-11** [tool: Rust, TS] SHOULD: Keep routines small. Split a routine that mixes setup, validation, computation and side
   effects. [CC] [CLEAN]
 
 ## Data and control flow
@@ -119,5 +119,23 @@ code, scope, hidden problems and the Definition of Done are ruled once, in `AGEN
 - **CQ-33** [tool, partly: TS] MUST: Tests are fast, independent, repeatable and readable, and each test checks one behaviour: its
   name states that behaviour as one clause (no "and", nor its equivalent in the tests' configured language), and its
   assertions all serve it. A data table (`it.each`, `[Theory]`, table-driven test) is one behaviour over several
-  inputs. [CLEAN]
+  inputs. A test that uses a shared resource (database, port, folder, queue) gets its own instance or its own data
+  for each run, so two runs at once cannot change each other's results. [CLEAN] [DORA-TDM]
 - **CQ-34** SHOULD: Test normal, boundary and invalid inputs. [CC]
+
+## User interface
+
+For code that renders a user interface (web, desktop, mobile). The conformance level the product targets (WCAG 2.2 A
+or AA, for example) is a human decision recorded in an ADR; the rules below hold in every case.
+
+- **CQ-36** SHOULD: When the interface has several languages (`humanLanguages`), code outside the project's
+  localization module hand-codes no language convention: no date, time, number, currency, list or plural format,
+  word order, casing or separator. The module takes them from the platform's locale data (`Intl` in JavaScript,
+  `CultureInfo` in .NET, an ICU or CLDR library elsewhere), and every visible text comes from the translations.
+  Adding a language then changes only the module and the translations. [W3C-INTL] [nrx3]
+- **CQ-37** [tool, partly: React, Angular] MUST: Every image has a text alternative, every form control has a label,
+  every action works with the keyboard alone, and ARIA roles and attributes are valid and complete. [WCAG22]
+- **CQ-38** MUST: A message shown without moving the focus (a refusal, a warning, a confirmation, a result count) is
+  announced to screen readers: `role="alert"` for an error or an urgent warning, `role="status"` for the rest (its
+  container is in the page before the message is put in it). A refused field is marked invalid and its error is
+  described in text. [WCAG22]

@@ -51,6 +51,11 @@ except the two marked † below.
 | BEA † | N. Ford, R. Parsons, P. Kua, P. Sadalage, *Building Evolutionary Architectures*, 2nd ed., O'Reilly, November 2022: <https://www.oreilly.com/library/view/building-evolutionary-architectures/9781492097532/> | Level 3: AR-17, fitness functions |
 | ISO29148 † | ISO/IEC/IEEE 29148:2018, *Systems and software engineering, Life cycle processes, Requirements engineering* (confirmed in 2024): <https://www.iso.org/standard/72089.html> | AG-38, traceability of requirements to their verification |
 | ESLINT-DESC | ESLint, configuring rules: description after `--` in disable comments: <https://eslint.org/docs/latest/use/configure/rules> | AG-27, TS/JS form |
+| WCAG22 | W3C, *Web Content Accessibility Guidelines 2.2*: <https://www.w3.org/TR/WCAG22/>; Understanding SC 4.1.3 Status Messages (AA): <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>; Understanding SC 3.3.1 Error Identification (A): <https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html>; technique ARIA22, `role=status`: <https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22> (read 2026-12-19) | CQ-37 (SC 1.1.1, 1.3.1, 2.1.1, 4.1.2), CQ-38 |
+| W3C-INTL | W3C Internationalization, *Guide to the ECMAScript Internationalization API*: <https://www.w3.org/International/articles/intl/> (read 2026-12-19) | CQ-36: locale formats from the platform's locale data |
+| DORA-TDM | DORA, *Test data management*: <https://dora.dev/capabilities/test-data-management/> (read 2026-12-19): isolated test data is a prerequisite for running tests in parallel | CQ-33, shared resources |
+| PG-DDL | PostgreSQL manual, CREATE INDEX ("Building Indexes Concurrently"): <https://www.postgresql.org/docs/current/sql-createindex.html>; ALTER TABLE (`NOT VALID`, `VALIDATE CONSTRAINT`, `SET NOT NULL` with a valid `CHECK`): <https://www.postgresql.org/docs/current/sql-altertable.html> (read 2026-12-19) | PG-24 |
+| SQUAWK | Squawk, linter for PostgreSQL migrations, rule documentation (`require-lock-timeout`, `require-statement-timeout`, `adding-not-nullable-field`): <https://squawkhq.com/docs/rules> (read 2026-12-19) | PG-24: timeouts at the top of a migration |
 
 † Not read for the kit: the book's publication data and the standard's scope were checked on the publishers' pages,
 not their text (the standard is not free). Read them before leaning on AG-38 or AR-17 beyond what they say here.
@@ -65,6 +70,9 @@ not their text (the standard is not free). Read them before leaning on AG-38 or 
 | Angular ESLint | angular-eslint (`ng add angular-eslint`): <https://github.com/angular-eslint/angular-eslint> |
 | `rustfmt.toml` | Options listed in RUST, "Use the appropriate formatting tool" |
 | `.sqlfluff` | SQLFluff: <https://github.com/sqlfluff/sqlfluff> (`tsql` and `postgres` dialects; behaviour checked with sqlfluff 4.6.0) |
+| React accessibility | eslint-plugin-jsx-a11y-x (eslint-community, MIT; same rules as eslint-plugin-jsx-a11y, used because its 6.10.2 declares ESLint 9 at most): <https://github.com/eslint-community/eslint-plugin-jsx-a11y-x> |
+| Angular accessibility | angular-eslint template accessibility preset (`templateAccessibility`): <https://github.com/angular-eslint/angular-eslint/blob/main/packages/angular-eslint/src/configs/README.md> |
+| `.squawk.toml` | Squawk configuration keys: <https://squawkhq.com/docs/cli>; behaviour checked with squawk 2.75.0 |
 | `.prettierrc.json` | Kit choice matching GTS (single quotes, semicolons) and GJS (+2 indentation) |
 
 ## Sources of the mechanism (how Claude follows the kit)

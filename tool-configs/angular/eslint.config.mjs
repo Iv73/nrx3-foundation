@@ -48,6 +48,12 @@ const MAX_UNIT_EXPECTS = 3;
 const MAX_E2E_EXPECTS = 5;
 /** Vitest takes a message as the second argument of `expect`. */
 const MAX_EXPECT_ARGS = 2;
+/** CQ-08, CQ-10, CQ-11: the thresholds of the kit's Rust config (clippy.toml, Clippy's default for parameters). */
+const MAX_PARAMS = 7;
+const MAX_DEPTH = 4;
+const MAX_FUNCTION_LINES = 60;
+/** CQ-11 in JSX files: formatted markup takes a line per attribute, so components get more room (kit choice). */
+const MAX_COMPONENT_LINES = 100;
 // CQ-33: a title that joins a second action ("returns the total and logs it") names two tests. A bare "and" is not
 // refused: "a date and time" is one thing. Add the verbs your titles use, and those of the tests' language.
 // prettier-ignore
@@ -293,6 +299,13 @@ export default defineConfig([
       'no-proto': 'error', // TS-15
       'prefer-arrow-callback': 'error', // TS-16
       'prefer-rest-params': 'error', // TS-20
+      // Routine shape (tests are exempt from the length limit below: a describe block is not a routine)
+      '@typescript-eslint/max-params': ['error', { max: MAX_PARAMS }], // CQ-08
+      'max-depth': ['error', MAX_DEPTH], // CQ-10: guard clauses instead of deep nesting
+      'max-lines-per-function': [
+        'error',
+        { max: MAX_FUNCTION_LINES, skipBlankLines: true, skipComments: true },
+      ], // CQ-11
       // Control flow and errors
       curly: ['error', 'all'], // TS-21
       eqeqeq: ['error', 'always'], // TS-22
@@ -413,11 +426,21 @@ export default defineConfig([
     rules: { 'import-x/no-default-export': 'off' }, // TS-02: the tool requires a default export
   },
   {
+    files: ['**/*.{tsx,jsx}'],
+    rules: {
+      'max-lines-per-function': [
+        'error',
+        { max: MAX_COMPONENT_LINES, skipBlankLines: true, skipComments: true },
+      ], // CQ-11
+    },
+  },
+  {
     files: UNIT_TEST_FILES,
     ignores: E2E_FILES,
     extends: asErrors([vitest.configs.recommended]),
     rules: {
       'vitest/max-expects': ['error', { max: MAX_UNIT_EXPECTS }], // CQ-33
+      'max-lines-per-function': 'off', // CQ-11 is about routines; describe blocks group tests
       'vitest/valid-title': [
         'error',
         {
@@ -444,6 +467,7 @@ export default defineConfig([
     extends: asErrors([playwright.configs['flat/recommended']]),
     rules: {
       'playwright/max-expects': ['error', { max: MAX_E2E_EXPECTS }], // CQ-33
+      'max-lines-per-function': 'off', // CQ-11 is about routines; describe blocks group tests
       'playwright/valid-title': [
         'error',
         { mustNotMatch: { test: ONE_BEHAVIOUR_TITLE } },
@@ -495,7 +519,11 @@ export default defineConfig([
   },
   {
     files: ['**/*.html'],
-    extends: asErrors([...angular.configs.templateRecommended]),
+    // CQ-37: templateAccessibility checks text alternatives, labels, keyboard access and valid ARIA.
+    extends: asErrors([
+      ...angular.configs.templateRecommended,
+      ...angular.configs.templateAccessibility,
+    ]),
     rules: {
       '@angular-eslint/template/prefer-class-binding': 'error', // NG-15
       '@angular-eslint/template/prefer-style-binding': 'error', // NG-15

@@ -12,6 +12,9 @@ gets `ts-js-dev.md`; this file wins where they disagree. MUST and SHOULD as defi
 TypeScript questions to Google's TS guide. Its own rule: when a recommendation contradicts the style of a file, keep
 the file consistent.
 
+Templates (`.html`) follow the user interface rules of `code-quality.md` (CQ-36 to CQ-38), whose accessibility
+part angular-eslint checks with its template accessibility rules.
+
 **Tool-enforced:** ESLint with angular-eslint (the kit's `eslint.config.mjs`, in place of the one
 `ng add angular-eslint` writes), formatting with the project's formatter.
 

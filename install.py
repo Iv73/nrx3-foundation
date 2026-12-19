@@ -76,6 +76,7 @@ TOOL_FILES = [
     ("rust", "rust/clippy.toml", "clippy.toml", ["clippy.toml", ".clippy.toml"]),
     ("tsql", "tsql/.sqlfluff", ".sqlfluff", [".sqlfluff", "setup.cfg", "tox.ini", "pyproject.toml"]),
     ("postgresql", "postgresql/.sqlfluff", ".sqlfluff", [".sqlfluff", "setup.cfg", "tox.ini", "pyproject.toml"]),
+    ("postgresql", "postgresql/.squawk.toml", ".squawk.toml", [".squawk.toml"]),
 ]
 # Web tool files, in the web app's folder: (template file, names that mean "already configured").
 WEB_FILES = [
@@ -474,9 +475,10 @@ NEXT_STEPS = {
     "rust": "Rust: rustup component add rustfmt clippy; optional: cargo install cargo-machete --locked",
     "ts-js": "TS/JS: npm install (package.json lists the lint tools and their tested versions)",
     "angular": "Angular: npm install (angular-eslint is in package.json; eslint.config.mjs replaces ng add's)",
-    "react": "React: npm install (eslint-plugin-react-hooks is in package.json)",
+    "react": "React: npm install (eslint-plugin-react-hooks and eslint-plugin-jsx-a11y-x are in package.json)",
     "tsql": "SQL Server: pip install sqlfluff==4.6.1",
-    "postgresql": "PostgreSQL: pip install sqlfluff==4.6.1",
+    "postgresql": ("PostgreSQL: pip install sqlfluff==4.6.1 squawk-cli==2.75.0 (Squawk checks the files of "
+                   "`migrations` in config.json once the project is released)"),
 }
 
 

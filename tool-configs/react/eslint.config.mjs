@@ -10,7 +10,8 @@
 //   npm install --save-dev --save-exact eslint@10.17.0 @eslint/js@10.0.1 typescript@6.0.3 typescript-eslint@8.76.0 \
 //     eslint-plugin-import-x@4.20.3 eslint-import-resolver-typescript@4.4.6 \
 //     @eslint-community/eslint-plugin-eslint-comments@4.8.1 @vitest/eslint-plugin@1.6.28 \
-//     eslint-plugin-playwright@2.12.3 globals@17.15.0 prettier@3.10.3 eslint-plugin-react-hooks@7.1.1
+//     eslint-plugin-playwright@2.12.3 globals@17.15.0 prettier@3.10.3 eslint-plugin-react-hooks@7.1.1 \
+//     eslint-plugin-jsx-a11y-x@0.2.1
 // typescript-eslint 8.76 supports TypeScript >=4.8.4 <6.1.0: do not install TypeScript 7 with it.
 //
 // Project knobs: the file globs just below (tests, end-to-end tests, files that must export a default value).
@@ -20,6 +21,7 @@ import vitest from '@vitest/eslint-plugin';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import { importX } from 'eslint-plugin-import-x';
 import playwright from 'eslint-plugin-playwright';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
@@ -46,6 +48,12 @@ const MAX_UNIT_EXPECTS = 3;
 const MAX_E2E_EXPECTS = 5;
 /** Vitest takes a message as the second argument of `expect`. */
 const MAX_EXPECT_ARGS = 2;
+/** CQ-08, CQ-10, CQ-11: the thresholds of the kit's Rust config (clippy.toml, Clippy's default for parameters). */
+const MAX_PARAMS = 7;
+const MAX_DEPTH = 4;
+const MAX_FUNCTION_LINES = 60;
+/** CQ-11 in JSX files: formatted markup takes a line per attribute, so components get more room (kit choice). */
+const MAX_COMPONENT_LINES = 100;
 // CQ-33: a title that joins a second action ("returns the total and logs it") names two tests. A bare "and" is not
 // refused: "a date and time" is one thing. Add the verbs your titles use, and those of the tests' language.
 // prettier-ignore
@@ -291,6 +299,13 @@ export default defineConfig([
       'no-proto': 'error', // TS-15
       'prefer-arrow-callback': 'error', // TS-16
       'prefer-rest-params': 'error', // TS-20
+      // Routine shape (tests are exempt from the length limit below: a describe block is not a routine)
+      '@typescript-eslint/max-params': ['error', { max: MAX_PARAMS }], // CQ-08
+      'max-depth': ['error', MAX_DEPTH], // CQ-10: guard clauses instead of deep nesting
+      'max-lines-per-function': [
+        'error',
+        { max: MAX_FUNCTION_LINES, skipBlankLines: true, skipComments: true },
+      ], // CQ-11
       // Control flow and errors
       curly: ['error', 'all'], // TS-21
       eqeqeq: ['error', 'always'], // TS-22
@@ -411,11 +426,21 @@ export default defineConfig([
     rules: { 'import-x/no-default-export': 'off' }, // TS-02: the tool requires a default export
   },
   {
+    files: ['**/*.{tsx,jsx}'],
+    rules: {
+      'max-lines-per-function': [
+        'error',
+        { max: MAX_COMPONENT_LINES, skipBlankLines: true, skipComments: true },
+      ], // CQ-11
+    },
+  },
+  {
     files: UNIT_TEST_FILES,
     ignores: E2E_FILES,
     extends: asErrors([vitest.configs.recommended]),
     rules: {
       'vitest/max-expects': ['error', { max: MAX_UNIT_EXPECTS }], // CQ-33
+      'max-lines-per-function': 'off', // CQ-11 is about routines; describe blocks group tests
       'vitest/valid-title': [
         'error',
         {
@@ -442,6 +467,7 @@ export default defineConfig([
     extends: asErrors([playwright.configs['flat/recommended']]),
     rules: {
       'playwright/max-expects': ['error', { max: MAX_E2E_EXPECTS }], // CQ-33
+      'max-lines-per-function': 'off', // CQ-11 is about routines; describe blocks group tests
       'playwright/valid-title': [
         'error',
         { mustNotMatch: { test: ONE_BEHAVIOUR_TITLE } },
@@ -464,5 +490,11 @@ export default defineConfig([
       // Compiler; it names no fault in the project's code.
       'react-hooks/incompatible-library': 'off',
     },
+  },
+  {
+    // CQ-37: text alternatives, labels, keyboard access, valid ARIA (WCAG 2.2 SC 1.1.1, 1.3.1, 2.1.1, 4.1.2).
+    // eslint-plugin-jsx-a11y-x has the rules of eslint-plugin-jsx-a11y, whose 6.10.2 declares ESLint 9 at most.
+    files: ['**/*.{tsx,jsx}'],
+    extends: asErrors([jsxA11y.configs.recommended]),
   },
 ]);

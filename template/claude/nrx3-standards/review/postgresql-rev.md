@@ -23,4 +23,4 @@ Rules and IDs: `.claude/rules/nrx3-standards/postgresql-dev.md`. Also apply `cod
 
 `sqlfluff fix` after each edit and `sqlfluff lint` at stop, with the kit's `.sqlfluff` (dialect `postgres`).
 They check layout, keyword case and every rule marked `[tool]` in `postgresql-dev.md` (PG-01, PG-04, PG-07,
-PG-08, PG-14, PG-21).
+PG-08, PG-14, PG-21). Once the project is `released`, Squawk checks the migration files for long locks (PG-24).

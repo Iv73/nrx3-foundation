@@ -33,6 +33,7 @@
     "exemptKeys": []
   },
   "sqlDialect": "tsql",
+  "migrations": [],
   "missingTool": "warn",
   "maxStopBlocks": 3,
   "typeCheck": true,

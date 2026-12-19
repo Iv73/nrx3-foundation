@@ -53,6 +53,7 @@ NOLINT = re.compile(r"//nolint\b(?P<rest>.*)")
 # SQLFluff reads only the text after a comment's last "--": the reason comes first, the directive last.
 NOQA = re.compile(r"--\s*noqa\b", re.IGNORECASE)
 NOQA_WITH_REASON = re.compile(r"--\s*(?!noqa\b)\S[^\n]*?--\s*noqa\b", re.IGNORECASE)
+SQUAWK_IGNORE = re.compile(r"--\s*squawk-ignore\b(?P<rest>.*)", re.IGNORECASE)
 FLYWAY_MIGRATION = re.compile(r"^[VUR]\d+(?:[._]\d+)*__")
 
 
@@ -82,6 +83,9 @@ def suppression_problem(line: str) -> str | None:
         return "//nolint without '// reason'"
     if NOQA.search(line) and not NOQA_WITH_REASON.search(line):
         return "noqa without a reason before it ('-- reason -- noqa: RULE')"
+    match = SQUAWK_IGNORE.search(line)
+    if match and not re.search(r"--\s*\S", match.group("rest")):
+        return "squawk-ignore without ' -- reason' ('-- squawk-ignore rule -- reason')"
     return None
 
 

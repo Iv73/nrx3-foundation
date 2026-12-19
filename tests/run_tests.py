@@ -596,6 +596,9 @@ def test_hygiene_forms() -> None:
     expect("hygiene: an #[expect] the formatter split over lines keeps its reason",
            not any(hygiene.suppression_problem(line) for line in hygiene.statements(split)),
            str(hygiene.statements(split)))
+    expect("hygiene: squawk-ignore needs its reason on the same line (AG-27)",
+           hygiene.suppression_problem("-- squawk-ignore require-lock-timeout") is not None
+           and hygiene.suppression_problem("-- squawk-ignore require-lock-timeout -- set by the runner") is None)
     expect("hygiene: #[allow] is refused even with a reason (AG-27)",
            hygiene.suppression_problem('#[allow(dead_code, reason = "x")]') is not None)
     expect("hygiene: the name without its history word",
@@ -842,6 +845,31 @@ def test_postgresql(tmp: Path, env: dict) -> None:
     write(root / "db" / "q.sql", "SELECT\n    id,\n    now()::date AS today\nFROM app.orders\nWHERE id > 0;\n")
     code, out, err = p.check(session())
     expect("postgresql: PostgreSQL-only syntax (::) passes with the postgres dialect", code == 0, out + err)
+    expect("postgresql: installer copies .squawk.toml", (root / ".squawk.toml").exists())
+    if not shutil.which("squawk", path=env.get("PATH")):
+        return record("SKIP", "postgresql migrations", "squawk not on PATH (pip install squawk-cli)")
+    p.git_reset()
+    p.set_config(migrations=["db/migrations/**"])
+    locking = "CREATE INDEX order_customer_idx ON app.customer_order (customer_id);\n"
+    write(root / "db" / "migrations" / "003_index.sql", locking)
+    code, out, err = p.check(session())
+    expect("postgresql: before release, migrations are not checked for locks (PG-24)",
+           code == 0 and "squawk" not in err, out + err)
+    p.set_config(lifecycle="released")
+    p.git_reset()
+    write(root / "db" / "migrations" / "004_index.sql", locking)
+    code, _, err = p.check(session())
+    expect("postgresql: once released, a locking migration blocks (PG-24)",
+           code == 2 and "require-concurrent-index-creation" in err and "require-lock-timeout" in err, err)
+    write(root / "db" / "migrations" / "004_index.sql",
+          "SET lock_timeout = '1s';\nSET statement_timeout = '5s';\n"
+          "-- squawk-ignore ban-concurrent-index-creation-in-transaction -- run outside a transaction\n"
+          "CREATE INDEX CONCURRENTLY order_customer_idx ON app.customer_order (customer_id);\n")
+    code, out, err = p.check(session())
+    expect("postgresql: a migration without long locks passes (PG-24)", code == 0, out + err)
+    write(root / "db" / "queries" / "q2.sql", locking)
+    code, out, err = p.check(session())
+    expect("postgresql: files outside `migrations` are not checked by squawk", "squawk" not in err, out + err)
 
 
 def main() -> None:

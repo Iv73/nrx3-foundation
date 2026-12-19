@@ -20,6 +20,13 @@ must be reused, not every file.
 
 - _none yet_
 
+## Where to add a new element
+
+For each kind of element the product will grow (a language, a payment method, a report type), the places a new one
+must be added. A list longer than two or three places is a sign the knowledge is spread: centralise it (CQ-23).
+
+- _none yet_
+
 ## Architecture rules checked by tools
 
 - _none yet: list the dependency rules (which layer may import which) and the tool that checks them_

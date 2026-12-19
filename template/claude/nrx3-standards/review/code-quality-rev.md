@@ -22,8 +22,12 @@ tool misses in its own.
   controller or endpoint instead of a named predicate of the business layer (CQ-35).
 - Bug fixes without a test that reproduces the bug (CQ-30).
 - Code the author could not explain, copied or generated (CQ-32): ask when in doubt.
-- Tests: one behaviour each, named as one clause, assertions that all serve it; independent, deterministic (CQ-33);
-  normal, boundary and invalid inputs (CQ-34).
+- Tests: one behaviour each, named as one clause, assertions that all serve it; independent, deterministic, a
+  shared resource (database, port, folder) isolated per run (CQ-33); normal, boundary and invalid inputs (CQ-34).
+- User interface: a language convention (date, number, plural, separator) hand-coded outside the localization
+  module (CQ-36); accessibility beyond what the lint sees: a custom control without keyboard support or label, an
+  ARIA role used against its meaning (CQ-37); a refusal, warning or confirmation not announced to screen readers,
+  a refused field not marked invalid (CQ-38).
 
 ## Caught by the tools the hooks run
 

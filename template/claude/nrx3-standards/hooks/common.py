@@ -83,6 +83,7 @@ DEFAULT_CONFIG = {
     "requirements": {"docs": [], "idPattern": "", "testGlobs": []},
     "translations": {"globs": [], "exemptKeys": []},
     "sqlDialect": "tsql",
+    "migrations": [],
     "missingTool": "warn",
     "maxStopBlocks": 3,
     "typeCheck": True,
@@ -187,7 +188,7 @@ PROTECTED_NAMES = frozenset({
     ".prettierrc.json", ".prettierignore", "knip.json", "knip.jsonc", ".jscpd.json", ".dependency-cruiser.cjs",
     ".dependency-cruiser.js", "tsconfig.nrx3.json", ".golangci.yml", ".golangci.yaml", ".globalconfig",
     "nrx3-tests.globalconfig", "Directory.Build.props", "Directory.Build.targets", "clippy.toml", "rustfmt.toml",
-    ".sqlfluff", ".editorconfig",
+    ".sqlfluff", ".squawk.toml", ".editorconfig",
 })
 # Files the project changes often, where only some edits weaken a tool: those edits are shown to the human.
 # file name pattern -> words that, in the changed text, mean the edit touches a check.
@@ -220,6 +221,11 @@ def guarded_words(rel_path: str | None) -> re.Pattern | None:
 def is_kit_instructions(rel_path: str | None) -> bool:
     """AGENTS.md and CLAUDE.md, whose block between the kit's markers belongs to the kit."""
     return rel_path is not None and rel_path.rsplit("/", 1)[-1] in ("AGENTS.md", "CLAUDE.md")
+
+
+def glob_regex(pattern: str) -> re.Pattern:
+    """The regular expression of a config glob (`**/` any folders, `*` within a name), matched on a relative path."""
+    return _glob_to_regex(pattern)
 
 
 def is_excluded(path: Path, root: Path, config: dict) -> bool:

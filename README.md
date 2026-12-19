@@ -17,6 +17,12 @@ codebase. Its causes, and what 2.0 does about each:
 | Reviewers told to ignore duplicates, given no diff | Reviewers get the diff or an area, read their grids, refuse a narrowed scope (WK-08) |
 | The kit's own config comment flagged as a suppression (97 blocks) | Suppressions matched only where the tool reads them |
 
+Version 2.1 adds what the later review rounds of that project found: a rule the human states comes with its check,
+and a project's own checks are tested both ways (AG-36); review rounds end when nothing is left (AG-37); tests isolate
+shared resources (CQ-33); user interface rules for languages and accessibility, with lint for React and Angular
+(CQ-36 to CQ-38); routine size checked in TS/JS (CQ-08, CQ-10, CQ-11); PostgreSQL migrations checked for long locks
+once released (PG-24).
+
 ## What is in the kit
 
 ```
@@ -63,11 +69,11 @@ on the others.
 
    | Language | After each edit | When the agent stops |
    |---|---|---|
-   | TS/JS, React, Angular | Prettier, ESLint (strict, type-checked) | ESLint, Prettier, `tsc`, knip (dead code), jscpd (duplication), dependency-cruiser (layers, cycles) |
+   | TS/JS, React, Angular | Prettier, ESLint (strict, type-checked; accessibility rules for React and Angular) | ESLint, Prettier, `tsc`, knip (dead code), jscpd (duplication), dependency-cruiser (layers, cycles) |
    | C# | `dotnet format whitespace` | `dotnet build` (compiler, .NET analyzers, Sonar, as errors), `dotnet format --verify-no-changes` |
    | Go | `gofmt` | `gofmt -l`, golangci-lint (includes `go vet`), `deadcode` |
    | Rust | `rustfmt` | `cargo fmt --check`, `cargo clippy` with the kit's lint tables, `cargo machete` |
-   | SQL | `sqlfluff fix`, `sqlfluff lint` | `sqlfluff lint` |
+   | SQL | `sqlfluff fix`, `sqlfluff lint` | `sqlfluff lint`; PostgreSQL once `released`: Squawk on the `migrations` files (long locks) |
 
 4. **Independent review.** The `standards-reviewer` agent (read, search; no edit) reviews each slice's diff and its
    contact zones, and whole areas at milestones (AG-37). It reports only what a rule, the specification or an ADR
@@ -155,22 +161,26 @@ are removed.
 | `missingTool` | `warn` (default) or `block` |
 | `maxStopBlocks` | refusals in a row before an agent may stop (default 3) |
 | `askCommands` | shell commands that need the human's approval each time, by prefix (default `["git push"]`; add e.g. `"git reset --hard"`) |
+| `migrations` | globs of the PostgreSQL migration files Squawk checks once the project is `released` (PG-24) |
 | `sqlDialect`, `commandTimeoutSeconds`, `exclude` | SQLFluff dialect without a `.sqlfluff`, per-tool timeout, globs the hooks never touch |
 
 ## What is tested, and what is not
 
 - `python tests/run_tests.py` covers the hooks, the installer and the upgrade from 1.x. On Windows 11 with Git Bash,
-  Python 3.14, Node 26, Go 1.27, Rust 1.98, .NET 10 and SQLFluff 4.6.1: 134 passed, 1 skipped. The skipped test is the
-  C# stand-in test, which runs on Linux and macOS only.
+  Python 3.14, Node 26, Go 1.27, Rust 1.98, .NET 10, SQLFluff 4.6.1 and Squawk 2.75.0: 140 passed, 1 skipped. The
+  skipped test is the C# stand-in test, which runs on Linux and macOS only.
 - Each tool configuration is proven on its own (`tests/tool-configs/<language>/`, each has a README with the
   command). A realistic clean project passes with zero findings, and each faulty fixture fails with exactly its rule.
-  Proven: TS/JS, React and Angular (97 checks), C# (42 fixtures), Go (63 findings), Rust (37 fixtures), T-SQL and
+  Proven: TS/JS, React and Angular (103 checks), C# (42 fixtures), Go (63 findings), Rust (37 fixtures), T-SQL and
   PostgreSQL (62 and 52 checks).
 - **Used on a real project: TypeScript only.** For C#, Go, Rust, Angular and SQL, the configurations have only been
   proven on fixtures. Expect a few false positives on a large real codebase; report them so the kit is fixed (AG-36).
 - Known gaps (the rules without a `[tool]` mark): no tool checks magic numbers in Rust or SQL, duplication in Rust or SQL,
-  "one behaviour per test" outside TS, or business logic in presentation code outside TS layer rules. These rules
-  rest on the agents and the reviewer.
+  "one behaviour per test" outside TS, business logic in presentation code outside TS layer rules, or accessibility
+  outside React and Angular templates. These rules rest on the agents and the reviewer.
+- Left to the project's CI, not run by the hooks (too slow for each stop, or about the whole repository): secret
+  scanning (Gitleaks), dependency audits (osv-scanner, `npm audit`), accessibility of the running pages (axe-core in
+  end-to-end tests), mutation testing (Stryker) and coverage thresholds.
 - Rules and reviews are guidance to a model; only hooks and tools are enforced. No published study measures this
   setup; it is built on Claude Code's documented behaviour, verified on this machine, and on the sources in
   SOURCES.md.

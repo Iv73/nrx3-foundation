@@ -15,4 +15,5 @@ Rules and IDs: `.claude/rules/nrx3-standards/angular-dev.md`. Also apply `ts-js-
 ## Caught by the tools the hooks run
 
 ESLint with angular-eslint for TypeScript (after each edit and at stop) and templates (at stop). It checks every
-rule marked `[tool]` in `angular-dev.md` (NG-08, NG-09, NG-14, NG-15, NG-17).
+rule marked `[tool]` in `angular-dev.md` (NG-08, NG-09, NG-14, NG-15, NG-17), and in templates the accessibility
+basics of CQ-37 (text alternatives, labels, keyboard handlers, valid ARIA).

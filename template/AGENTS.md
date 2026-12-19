@@ -121,6 +121,7 @@ catch them.
   | Rust | `#[expect(lint, reason = "reason")]` (never `#[allow]`: a stale `expect` is reported) |
   | TS/JS | `// eslint-disable-next-line rule -- reason` (`@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`: never) |
   | SQL | `-- reason -- noqa: RULE` (SQLFluff reads only the last `--` part) |
+  | SQL, Squawk | `-- squawk-ignore rule -- reason` |
   | Go | `//nolint:linter // reason` |
 
 - **AG-28** Tell the human about every real limitation.
@@ -168,11 +169,15 @@ catch them.
   through the hooks, `verifyCommands` and CI. Removing, weakening or narrowing a check (a rule set to warn, a raised
   threshold, an excluded folder) needs the human's approval and a written reason. An accepted ADR that fixes layers
   or allowed dependencies is written as architecture rules the same day (TS/JS: the TEMPLATE section of
-  `.dependency-cruiser.cjs`), so a wrong import fails the check instead of waiting for a review.
+  `.dependency-cruiser.cjs`), so a wrong import fails the check instead of waiting for a review. The same holds for
+  any rule the human states that a tool can check: the change that applies the rule adds its check, and the ADR or
+  specification that records the rule names it. A check the project writes says exactly what it catches and what
+  it does not, and its test gives at least one sample it must catch and one it must let through.
 - **AG-37** Independent review beyond the diff: after each slice, the areas it touched and their contact zones
   (shared modules, calls across areas); at the end of a feature and before a release, the whole repository, one
-  reviewer per area (procedure: `.claude/nrx3-standards/review/agent-conduct-rev.md`). Each finding is checked in the
-  code before it is fixed; the human decides on findings that change a requirement or an accepted decision.
+  reviewer per area (procedure: `.claude/nrx3-standards/review/agent-conduct-rev.md`). Reviewers get the human's
+  decisions that apply, so they do not raise them again. Each finding is checked in the code before it is fixed;
+  the human decides on findings that change a requirement or an accepted decision.
 - **AG-38** When `requirements` lists requirement documents, every requirement identifier is cited by at least one
   test, in its name or its tag. The stop check blocks on a requirement you worked on (named in your report or in the
   code you changed) that no test cites; the others are listed as a note until their slice is built.

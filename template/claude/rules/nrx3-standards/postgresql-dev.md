@@ -15,7 +15,8 @@ the project's official wiki, not part of the manual. The manual publishes no lay
 indentation, line breaks) is left to SQLFluff with the `postgres` dialect and the project's `.sqlfluff` file; that
 choice is the kit's [nrx3].
 
-**Tool-enforced:** `sqlfluff fix` after each edit and `sqlfluff lint` before you stop, when SQLFluff is installed.
+**Tool-enforced:** `sqlfluff fix` after each edit and `sqlfluff lint` before you stop, when SQLFluff is installed;
+Squawk on the migration files (`migrations` in config.json) once the project is `released`.
 
 ## Names and schemas
 
@@ -80,3 +81,11 @@ choice is the kit's [nrx3].
 - **PG-22** MUST: No `trust` authentication for TCP/IP connections (`host`, `hostssl`): use `scram-sha-256`, or `peer`
   for local connections. [PG-WIKI]
 - **PG-23** SHOULD: Scripts do not call `psql -W` / `--password`. [PG-WIKI]
+
+## Migrations on a released database
+
+- **PG-24** [tool] MUST: Once `lifecycle` is `released`, a migration on a table already in use holds no long lock:
+  create and drop indexes `CONCURRENTLY` (outside a transaction block); add a constraint or a foreign key
+  `NOT VALID`, then `VALIDATE CONSTRAINT` in a later step; make a column `NOT NULL` through a validated
+  `CHECK (column IS NOT NULL)` first; set `lock_timeout` and `statement_timeout` at the top of the migration.
+  [PG-DDL] [SQUAWK]
