@@ -1,0 +1,5 @@
+{
+  "rule": "AG-16",
+  "run": ["depcruise", "src", "--config", ".dependency-cruiser.cjs"],
+  "expect": ["no-orphans", "src/shared/unused-constants.ts"]
+}

@@ -1,0 +1,13 @@
+<h2>{{ title() }}</h2>
+<p>Outstanding: {{ outstandingDollars() }} $</p>
+<ul>
+  @for (invoice of invoices(); track invoice.id) {
+  <li [class.outstanding]="isOutstanding(invoice)">
+    <button type="button" (click)="openInvoice(invoice)">
+      {{ invoice.customer }}
+    </button>
+  </li>
+  } @empty {
+  <li>No invoice</li>
+  }
+</ul>

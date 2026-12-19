@@ -1,0 +1,59 @@
+# NRX3 standards: Rust and Clippy lint levels, for Cargo.toml.
+#
+# Copy the two tables below into the crate's Cargo.toml. In a workspace, put them in the root Cargo.toml as
+# [workspace.lints.rust] and [workspace.lints.clippy], and add `[lints]` + `workspace = true` to each member.
+# Cargo passes [lints.rust] to rustc (so `cargo build` and `cargo test` fail on dead code too) and both tables to
+# `cargo clippy`. The stop hook runs `cargo clippy --all-targets -- -D warnings`.
+# Every level is "deny" (an error), never "warn": a warning is ignored by an agent in a hurry.
+# Thresholds and lists live in clippy.toml (same folder). Checked with Rust 1.98.1 / Clippy 0.1.98.
+# Each line names the kit rule it enforces (rules in .claude/rules/nrx3-standards/).
+# A suppression in code needs its reason on the same line, in the form AGENTS.md gives (AG-27).
+
+[lints.rust]
+unused = { level = "deny", priority = -1 }        # AG-16: dead_code, unused_imports, unused_variables, unused_mut, unused_must_use, unreachable_code...
+unfulfilled_lint_expectations = "deny"            # AG-16, AG-27: an #[expect] that no longer matches anything is a stale suppression
+unsafe_code = "deny"                              # RS-20: no unsafe; a justified exception is a suppression with its reason (AG-27)
+unsafe_op_in_unsafe_fn = "deny"                   # RS-20: each unsafe operation sits in its own unsafe block (reported as E0133)
+missing_docs = "deny"                             # RS-29: public API is documented (library crates; a binary has no public API)
+
+[lints.clippy]
+# Default groups (correctness, suspicious, style, complexity, perf) as errors. They include, among others:
+# ptr_arg (RS-08), len_without_is_empty and should_implement_trait (RS-13, RS-18), derivable_impls (RS-13),
+# missing_safety_doc (RS-20), too_many_arguments (CQ-08), nonminimal_bool (CQ-14), if_same_then_else (CQ-23).
+all = { level = "deny", priority = -1 }
+
+# Suppressions (AG-27)
+allow_attributes_without_reason = "deny"          # AG-27: every lint suppression attribute carries reason = "..."
+allow_attributes = "deny"                         # AG-27: #[expect(lint, reason = "...")] only; an #[allow] can go stale unseen
+
+# Leftovers and hidden problems (AG-26)
+todo = "deny"                                     # AG-26: no todo!() placeholder
+unimplemented = "deny"                            # AG-26: no unimplemented!() placeholder
+dbg_macro = "deny"                                # AG-16: no debugging leftover
+let_underscore_must_use = "deny"                  # AG-26: `let _ = fallible()` swallows an error
+unused_result_ok = "deny"                         # AG-26: `fallible().ok();` swallows an error
+
+# Errors and panics (RS-11, RS-24, CQ-17)
+unwrap_used = "deny"                              # RS-24: expect("why this holds") instead of unwrap(); allowed in tests by clippy.toml
+missing_panics_doc = "deny"                       # RS-11, RS-29: a public function that can panic documents it (# Panics)
+missing_errors_doc = "deny"                       # RS-11, RS-29: a public function returning Result documents its errors (# Errors)
+
+# Safety (RS-20, RS-22, RS-23)
+undocumented_unsafe_blocks = "deny"               # RS-20: SAFETY: comment above each unsafe block
+disallowed_methods = "deny"                       # RS-22, RS-23: catch_unwind and PoisonError access, listed in clippy.toml
+
+# Imports (RS-03)
+wildcard_imports = "deny"                         # RS-03: no `use foo::*` (use super::* in test modules stays allowed)
+
+# Ownership (RS-07, RS-08)
+needless_pass_by_value = "deny"                   # RS-07, RS-08: borrow what you only read
+implicit_clone = "deny"                           # RS-07: no to_owned()/to_string() copy of an already owned value
+
+# API shape (CQ-07, RS-10, RS-17)
+fn_params_excessive_bools = "deny"                # CQ-07, RS-10: mode flags; threshold in clippy.toml
+must_use_candidate = "deny"                       # RS-17: #[must_use] on public pure functions
+return_self_not_must_use = "deny"                 # RS-17: #[must_use] on public methods returning Self (builders)
+
+# Size and duplication (CQ-11, CQ-23)
+too_many_lines = "deny"                           # CQ-11: function length; threshold in clippy.toml
+match_same_arms = "deny"                          # CQ-23: two match arms with the same body are merged

@@ -1,0 +1,3 @@
+-- expect: CP02, CV09
+-- kit: PG-21 SQL_ASCII encoding
+CREATE DATABASE legacy WITH ENCODING = SQL_ASCII;

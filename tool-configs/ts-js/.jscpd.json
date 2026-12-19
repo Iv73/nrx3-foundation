@@ -1,0 +1,18 @@
+{
+  "path": ["."],
+  "format": ["typescript", "tsx", "javascript", "jsx"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/*.d.ts"
+  ],
+  "minLines": 5,
+  "minTokens": 50,
+  "threshold": 0,
+  "exitCode": 1,
+  "gitignore": true,
+  "reporters": ["console"],
+  "absolute": false
+}

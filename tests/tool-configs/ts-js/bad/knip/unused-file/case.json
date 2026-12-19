@@ -1,0 +1,5 @@
+{
+  "rule": "AG-16",
+  "run": ["knip"],
+  "expect": ["Unused files", "src/shared/legacy-format.ts"]
+}

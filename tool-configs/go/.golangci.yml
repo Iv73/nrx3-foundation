@@ -1,0 +1,140 @@
+# NRX3 standards: golangci-lint configuration for Go modules (go-dev.md, code-quality.md, agent-conduct.md).
+# Verified with golangci-lint 2.13.2 (config format version 2) and Go 1.27.1.
+# Place this file at the root of each Go module (next to go.mod). Every finding fails the run: there is no "warn".
+# Fixtures that prove each rule fires, and a realistic module that passes clean: tests/tool-configs/go/.
+# Each rule line names the kit rule it enforces. A finding is suppressed only with a specific linter name and a reason
+# on the same line, in the form agent-conduct.md AG-27 gives for Go; nolintlint rejects any other form.
+version: "2"
+
+run:
+  tests: true # test files are linted too (CQ-23, CQ-33, GO-33)
+
+linters:
+  default: none # explicit list below, so an upgrade cannot silently add or drop a linter
+  enable:
+    - errcheck # GO-14: every error is handled
+    - govet # GO-23 copylocks, GO-25 composites, GO-33 testinggoroutine, CQ-20 lostcancel
+    - ineffassign # AG-16: assignments never read
+    - staticcheck # GO-02, GO-04, GO-05, GO-09, GO-10, GO-12, GO-13, GO-15 (ST1xxx checks), plus its bug checks (SA)
+    - unused # AG-16: unused unexported functions, types, fields, constants, variables
+    - unparam # AG-16: parameters that are never used or always receive the same value
+    - wastedassign # AG-16: values assigned then overwritten before use
+    - revive # naming, doc comments, error style, control flow (rules listed below)
+    - mnd # CQ-02: magic numbers
+    - goconst # CQ-02, CQ-23: the same string literal repeated instead of a named constant
+    - usestdlibvars # CQ-02: literals the standard library names (200 -> http.StatusOK)
+    - dupl # CQ-23: duplicated blocks of code
+    - gocritic # GO-28 (%q), plus the default bug and style checks
+    - errorlint # GO-14, GO-18: comparisons and type assertions that break on wrapped errors
+    - nilerr # GO-14, AG-26: an error that is checked, then dropped by returning nil
+    - nilnesserr # GO-14, AG-26: returns a different (nil) error after checking err != nil
+    - nilnil # GO-16: in-band nil value with a nil error
+    - exhaustive # CQ-17: a switch on an enum type that forgets a member
+    - bodyclose # CQ-20: HTTP response bodies are closed
+    - sqlclosecheck # CQ-20: sql.Rows and sql.Stmt are closed
+    - rowserrcheck # CQ-20, GO-14: rows.Err() is checked after iteration
+    - usetesting # GO-20: tests use t.Context() rather than context.Background()
+    - gosec # GO-29: only G404 (math/rand), see settings
+    - nolintlint # AG-27: a suppression names its linter and gives a reason; AG-16: no stale suppression
+
+  settings:
+    errcheck:
+      check-blank: true # GO-14: "_ = f()" discards an error; it needs a reasoned suppression (AG-27)
+      check-type-assertions: true # GO-14: v.(T) without ", ok" panics on a wrong type
+      exclude-functions:
+        - (*database/sql.Rows).Close # CQ-20: its error is reported again by rows.Err(), which rowserrcheck enforces
+
+    govet:
+      enable-all: true # GO-23, GO-25, GO-33, CQ-20 and the other vet analyzers
+      disable:
+        - fieldalignment # memory-layout advice, not a kit rule; would force field reordering everywhere
+        - shadow # flags the idiomatic "if err := ...; err != nil" inside a function that already has err
+
+    staticcheck:
+      checks: ["all"] # includes the ST style checks that golangci-lint leaves out by default (GO-09, GO-10, GO-04)
+
+    revive:
+      rules:
+        - name: var-naming # GO-02 MixedCaps, no ALL_CAPS or underscores; GO-05 initialisms (URL, ID)
+        - name: package-naming # GO-03: no util, helper, common... package names
+        - name: receiver-naming # GO-04: no this/self/_, one name per type, at most two characters
+          arguments:
+            - max-length: 2
+        - name: exported # GO-09: exported names have a doc comment that starts with the name
+        - name: package-comments # GO-10: one package comment, attached to the package clause
+        - name: blank-imports # GO-12: import _ only in main or tests
+        - name: dot-imports # GO-12: never import .
+        - name: redundant-import-alias # GO-11: no alias equal to the package name
+        - name: error-return # GO-13: error is the last result
+        - name: error-strings # GO-15: lowercase, no final punctuation
+        - name: error-naming # GO-02: error variables named ErrXxx / errXxx
+        - name: indent-error-flow # GO-17: no else after an error return
+        - name: superfluous-else # GO-17, CQ-10
+        - name: early-return # GO-17, CQ-10
+        - name: deep-exit # GO-14, GO-19: os.Exit and log.Fatal only in main() or init()
+        - name: context-as-argument # GO-20: context.Context is the first parameter
+        - name: flag-parameter # CQ-07: no boolean parameter that switches the routine's mode
+        - name: use-any # GO-28: any rather than interface{}
+        - name: useless-break # GO-28: no break at the end of a switch case
+        - name: unnecessary-stmt # GO-28, CQ-15
+        - name: unexported-return # GO-24: an exported function does not return an unexported type
+        - name: time-naming # CQ-01: no unit suffix on a time.Duration name (the type carries the unit)
+        - name: redefines-builtin-id # CQ-01: no variable named len, new, error...
+        - name: unreachable-code # AG-16: code after return or panic
+
+    mnd:
+      ignored-functions:
+        - '^os\.(Chmod|Mkdir|MkdirAll|OpenFile|WriteFile)$' # CQ-02: octal file modes (0o600) are self-describing
+
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+
+    dupl:
+      threshold: 75 # CQ-23: tokens; catches a duplicated validation or query function, not one-line boilerplate
+
+    gocritic:
+      enabled-checks:
+        - sprintfQuotedString # GO-28: %q rather than "\"%s\""
+
+    errorlint:
+      errorf: false # GO-18 lets a wrapper use %v on purpose, to hide the wrapped error from callers
+      asserts: true # GO-14: errors.As rather than err.(T)
+      comparison: true # GO-14: errors.Is rather than err == ErrX
+
+    exhaustive:
+      default-signifies-exhaustive: true # CQ-17: an explicit default that fails fast also counts
+
+    gosec:
+      includes:
+        - G404 # GO-29: math/rand is never used to generate keys
+
+    usetesting:
+      context-background: true # GO-20
+      context-todo: true # GO-20
+
+    nolintlint:
+      require-explanation: true # AG-27: reason on the same line
+      require-specific: true # AG-27: the suppressed linter is named
+      allow-unused: false # AG-16: a suppression that no longer suppresses anything is dead code
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - goconst # test inputs ("apple", "gold") repeated across table rows read better than constants
+
+formatters:
+  enable:
+    - gofmt # GO-01
+    - gci # GO-11: standard library first, then every other import, in two groups
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+
+issues:
+  max-issues-per-linter: 0 # report everything, never a sample
+  max-same-issues: 0
+  uniq-by-line: false # two findings on one line are both reported (a suppression with no reason next to a finding)

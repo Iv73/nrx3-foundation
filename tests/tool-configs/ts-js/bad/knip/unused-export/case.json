@@ -1,0 +1,5 @@
+{
+  "rule": "TS-03, AG-16",
+  "run": ["knip"],
+  "expect": ["Unused exports", "GRACE_DAYS"]
+}

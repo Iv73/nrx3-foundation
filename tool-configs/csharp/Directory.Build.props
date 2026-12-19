@@ -1,0 +1,38 @@
+<Project>
+  <!--
+    NRX3 standards: build settings for every C# project under this folder. Rule IDs refer to code-quality.md (CQ-xx),
+    csharp-dev.md (CS-xx) and agent-conduct.md (AG-xx). Analyzer severities are in .globalconfig (all projects) and
+    nrx3-tests.globalconfig (test projects, added by Directory.Build.targets); code style and naming in .editorconfig.
+  -->
+  <PropertyGroup>
+    <!-- CQ-17: nullable reference types; every nullable warning (CS86xx) fails the build. -->
+    <Nullable>enable</Nullable>
+    <!-- Every warning is an error: a rule is either enforced or turned off with its reason, never left as a warning. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- NU1900: the vulnerability database could not be reached (network, private feed). Not a code problem.
+         Known vulnerable packages (NU1901 to NU1904) still fail the build. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
+    <!-- Every Microsoft analyzer (CAxxxx) of the SDK in use. "latest", not a number: an SDK older than a pinned level
+         silently runs no CA rule at all (checked: .NET 8 SDK with AnalysisLevel 10.0). Pin the SDK in global.json
+         for reproducible builds. -->
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>All</AnalysisMode>
+    <!-- Code-style and naming rules (IDExxxx) of .editorconfig run in the build, not only in the editor. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- IDE0005 (AG-16) needs the documentation file at build. It also checks XML doc comments against the code
+         (CQ-22: CS1572, CS1573, CS1574...). A missing doc comment (CS1591) is not an error: CS-32 is a SHOULD. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- SonarAnalyzer.CSharp: CQ-02 (S109), CS-10 (S2178), CQ-23 (S1871, S4144, S1192), AG-16 and AG-26 rules that the
+       Microsoft analyzers do not have. Its default rule set ("Sonar way") stays on too: under TreatWarningsAsErrors
+       every rule of it is an error. Development dependency only: nothing ships with the build output. -->
+  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' != 'true'">
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+  </ItemGroup>
+  <!-- Same package for projects with central package management (Directory.Packages.props). -->
+  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' == 'true'">
+    <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
+  </ItemGroup>
+</Project>

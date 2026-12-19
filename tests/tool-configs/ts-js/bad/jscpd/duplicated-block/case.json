@@ -1,0 +1,5 @@
+{
+  "rule": "CQ-23",
+  "run": ["jscpd"],
+  "expect": ["Clone found", "quote-total.ts"]
+}

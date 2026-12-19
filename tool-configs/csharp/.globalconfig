@@ -1,0 +1,72 @@
+# NRX3 standards: analyzer severities for every C# project of the repository.
+# The compiler loads this file by itself because it is named .globalconfig and sits above the projects.
+# Rule IDs in comments refer to code-quality.md (CQ-xx), csharp-dev.md (CS-xx) and agent-conduct.md (AG-xx).
+# Directory.Build.props turns on every Microsoft analyzer (AnalysisMode All) and TreatWarningsAsErrors: every rule
+# that stays on fails the build. This file only names the rules that map to a kit rule, the rules the kit turns off
+# (each with its reason) and the rules whose severity differs in test projects (see nrx3-tests.globalconfig).
+is_global = true
+global_level = 100
+
+# CS-02: catch only exceptions you can handle; catching System.Exception needs an exception filter (when ...)
+dotnet_diagnostic.CA1031.severity = error
+# CQ-20: release every resource you acquire
+dotnet_diagnostic.CA2000.severity = error
+dotnet_diagnostic.CA2213.severity = error
+dotnet_diagnostic.CA1001.severity = error
+dotnet_diagnostic.CA1063.severity = error
+dotnet_diagnostic.CA1816.severity = error
+dotnet_diagnostic.S2930.severity = error
+dotnet_diagnostic.S3881.severity = error
+# CS-34: every rule of the Security category (SQL injection CA2100, weak crypto, deserialization...) is an error:
+# set in .editorconfig by its dotnet/docs base (dotnet_analyzer_diagnostic.category-Security.severity).
+# CS-24: interface prefix I and type parameter prefix T on visible types; attribute types end with Attribute
+dotnet_diagnostic.CA1715.severity = error
+dotnet_diagnostic.CA1710.severity = error
+# CS-23, CS-28: no underscores in visible names (test projects allow Method_Scenario_Result, see the test file)
+dotnet_diagnostic.CA1707.severity = error
+# CS-04: libraries add ConfigureAwait(false) to awaits; applications (ASP.NET Core, console) do not need it
+dotnet_diagnostic.CA2007.severity = error
+dotnet_code_quality.CA2007.output_kind = DynamicallyLinkedLibrary
+
+# CQ-02: no magic numbers (SonarAnalyzer S109). Not reported: 0, 1 and -1, numbers that initialize a variable,
+# field or constant, enum values, attribute arguments, GetHashCode. Review the rest (code-quality.md CQ-02).
+dotnet_diagnostic.S109.severity = error
+# CS-10: && and ||, not & and |, in boolean conditions
+dotnet_diagnostic.S2178.severity = error
+# CQ-23: no repeated knowledge: identical branches, identical methods, a string literal used 4 times or more
+dotnet_diagnostic.S1871.severity = error
+dotnet_diagnostic.S4144.severity = error
+dotnet_diagnostic.S1192.severity = error
+# AG-16: no dead code: unused private fields and members, unused parameters and locals, unused assignments,
+# commented-out code, unread private fields, needless null-forgiving operators (!)
+dotnet_diagnostic.CA1823.severity = error
+dotnet_diagnostic.S1144.severity = error
+dotnet_diagnostic.S1172.severity = error
+dotnet_diagnostic.S1481.severity = error
+dotnet_diagnostic.S1854.severity = error
+dotnet_diagnostic.S125.severity = error
+dotnet_diagnostic.S4487.severity = error
+dotnet_diagnostic.S8969.severity = error
+# AG-26: no swallowed exception (empty catch; a catch with only a comment is allowed for a specific exception, the
+# comment being the reason), no empty block, no skipped xUnit test
+dotnet_diagnostic.S2486.severity = error
+dotnet_diagnostic.S108.severity = error
+dotnet_diagnostic.xUnit1004.severity = error
+# CQ-33: a test checks something: it has at least one assertion
+dotnet_diagnostic.S2699.severity = error
+
+# Turned off: rules that fail on ordinary idiomatic code and enforce no kit rule.
+# CA1812 reports classes created by dependency injection or reflection as never instantiated (false positives).
+dotnet_diagnostic.CA1812.severity = none
+# CA1303 asks to localize every string literal passed to a Text or Message parameter (Console.WriteLine("...")).
+dotnet_diagnostic.CA1303.severity = none
+# CA1848 asks for LoggerMessage delegates instead of logger.LogInformation(...): a performance choice per project.
+dotnet_diagnostic.CA1848.severity = none
+# CA1062 asks for a null check on every reference parameter of every public method. With Nullable enabled and
+# nullable warnings as errors, a null argument is already a build error for every caller in the solution.
+# Turn it on in a library published to callers outside the solution.
+dotnet_diagnostic.CA1062.severity = none
+# CA1308 forbids ToLowerInvariant (asks for ToUpperInvariant), which is the normal choice for URLs, slugs, keys.
+dotnet_diagnostic.CA1308.severity = none
+# CA1515 asks to make public types of an application internal; ASP.NET Core only finds public MVC controllers.
+dotnet_diagnostic.CA1515.severity = none

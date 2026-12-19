@@ -1,0 +1,4 @@
+<!-- expect: @angular-eslint/template/prefer-class-binding, @angular-eslint/template/no-any, @angular-eslint/template/eqeqeq -->
+<span [ngClass]="{ paid: paid() }"
+  >{{ $any(paid()) == true ? 'Paid' : 'Due' }}</span
+>

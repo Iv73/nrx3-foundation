@@ -1,0 +1,7 @@
+<Project>
+  <!-- NRX3 standards: test projects get the analyzer severities of nrx3-tests.globalconfig. IsTestProject is set by
+       the test SDK package (Microsoft.NET.Test.Sdk, MSTest.Sdk, xunit.v3), after Directory.Build.props is read. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)nrx3-tests.globalconfig" />
+  </ItemGroup>
+</Project>

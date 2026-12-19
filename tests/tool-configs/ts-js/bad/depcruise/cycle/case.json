@@ -1,0 +1,5 @@
+{
+  "rule": "TS-06",
+  "run": ["depcruise", "src", "--config", ".dependency-cruiser.cjs"],
+  "expect": ["no-circular"]
+}

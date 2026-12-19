@@ -1,0 +1,105 @@
+# nrx3 standards: SQLFluff configuration for PostgreSQL. https://github.com/sqlfluff/sqlfluff
+# Checked with sqlfluff 4.6.1 (tests/tool-configs/postgresql/README.md). Install: pip install "sqlfluff==4.6.1"
+# Every rule runs as an error: no rule is listed under "warnings", so any finding makes `sqlfluff lint` exit 1.
+# Each comment names the kit rule (postgresql-dev.md, code-quality.md, agent-conduct.md) the setting enforces.
+# "layout" means the layout that postgresql-dev.md leaves to SQLFluff (the manual publishes no layout guide).
+# Change a rule here, as a project decision recorded in an ADR, never file by file.
+# Not checked: the bodies of PL/pgSQL functions ($$ ... $$ with LANGUAGE plpgsql) are opaque strings to SQLFluff.
+
+[sqlfluff]
+dialect = postgres
+# Plain SQL, no Jinja: with the default jinja templater, '{{' or '{#' inside a string literal breaks the parse.
+# SQLFluff reads this setting only from the .sqlfluff of the folder it runs in or above (the project root).
+templater = raw
+# Plain output: on a Windows console, coloured output makes sqlfluff print emoji the code page cannot encode.
+nocolor = True
+# All rules, minus the exclusion below. Rules SQLFluff disables by default stay off unless enabled further down
+# (CV10, CV13, AL07, BQ01; PG01 and PG02, migration-lock rules that flag CREATE INDEX without CONCURRENTLY and
+# FOREIGN KEY without NOT VALID even on new tables and inside the transaction most migration tools open).
+rules = all
+# ST06: its fix reorders the SELECT list, which changes the result's column order; no kit rule asks for it.
+exclude_rules = ST06
+# layout: line length.
+max_line_length = 120
+# AG-26: never skip a file silently. SQLFluff skips files over 20 kB by default; 0 removes the limit, and a file
+# skipped for any other reason fails the run.
+large_file_skip_byte_limit = 0
+large_file_skip_fail = True
+# AG-16, AG-27: report an inline ignore comment that no longer suppresses anything (printed as a WARNING).
+warn_unused_ignores = True
+
+[sqlfluff:indentation]
+# layout
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:rules]
+# CQ-01 (AL03): an expression in a multi-column SELECT needs an alias. True keeps "SELECT 1" inside EXISTS legal.
+allow_scalar = True
+# CQ-15 (RF03): a single-table query qualifies all its columns or none.
+single_table_references = consistent
+
+# layout (CP01): keywords upper case.
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+# PG-01 (CP02): unquoted names lower case (order_line, never OrderLine).
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+# PG-01, layout (CP03): function names lower case, like the names of the project's own functions.
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+# layout (CP04): NULL, TRUE, FALSE upper case.
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = upper
+
+# layout (CP05): data types lower case (bigint, text, timestamptz).
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
+
+# CQ-05, one form per concept (CV01): <> only, never !=.
+[sqlfluff:rules:convention.not_equal]
+preferred_not_equal_style = ansi
+
+# CQ-05 (CV11): one casting style, the PostgreSQL shorthand value::type.
+[sqlfluff:rules:convention.casting_style]
+preferred_type_casting_style = shorthand
+
+# CQ-01 (RF04): no keyword as a table alias (name, value, data...). Not column names: too many ordinary names
+# (name, type, value) are keywords to SQLFluff.
+[sqlfluff:rules:references.keywords]
+unquoted_identifiers_policy = table_aliases
+
+# PG-01 (RF06): no quoted identifier where an unquoted one would do, whatever its case.
+[sqlfluff:rules:references.quoting]
+prefer_quoted_identifiers = False
+case_sensitive = False
+
+# layout (CV06): every statement ends with a semicolon, the last one of the file too.
+[sqlfluff:rules:convention.terminator]
+require_final_semicolon = True
+
+# CQ-15 (RF07): a window clause never references a SELECT alias (it silently resolves to another column).
+[sqlfluff:rules:references.window_alias]
+force_enable = True
+
+# CV09, blocked words (whole words, any case, outside comments and string literals):
+# timestamp: PG-04, instants are timestamptz (write timestamptz, not "timestamp with time zone").
+# timetz, current_time: PG-04.  char, bpchar, nchar: PG-06 (text with a CHECK instead).  money: PG-07.
+# serial, serial2, serial4, serial8, smallserial, bigserial: PG-08 (identity columns).  inherits: PG-14.
+# sql_ascii: PG-21.
+# Blocked regex: any double-quoted identifier (PG-01, never quoted), and the literal 'SQL_ASCII' (PG-21).
+# Side effect: a column or table literally named timestamp, money or serial is flagged too; rename it (CQ-01).
+# Not blocked: rule (PG-13 CREATE RULE), because a column named "rule" is an ordinary name.
+[sqlfluff:rules:convention.blocked_words]
+blocked_words = timestamp,timetz,current_time,char,bpchar,nchar,money,serial,serial2,serial4,serial8,smallserial,bigserial,inherits,sql_ascii
+blocked_regex = (?i)^"|^'sql_ascii'$
+
+# Rules on by default that enforce kit rules (no setting needed; each one proven by tests/tool-configs/postgresql/bad/):
+# CV05: PG-09's NULL concern for direct comparisons (IS NULL, never = NULL).  AM04: no SELECT * (see README).
+# ST03, ST11, AL05, ST10: AG-16 (unused CTE, unused join, unused alias, condition that is always true).
+# AM05, AM06, AM08, AM09, RF01, RF02, CV12, ST05, ST07: CQ-15 (ambiguous queries and joins).
+# AL01, AL02, AL09, RF05: CQ-01, CQ-03 (explicit aliases, no spaces or special characters in names).
+# LT01-LT15: layout.  PRS (parse error): AG-26, unparsable SQL fails ("ignore" stays unset).

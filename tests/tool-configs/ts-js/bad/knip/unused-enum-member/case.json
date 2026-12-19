@@ -1,0 +1,5 @@
+{
+  "rule": "AG-16",
+  "run": ["knip"],
+  "expect": ["Unused exported enum members", "SMS"]
+}

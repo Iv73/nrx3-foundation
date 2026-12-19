@@ -1,0 +1,24 @@
+// nrx3 standards: the compiler options the kit relies on. Extend it from the project's tsconfig.json
+// ("extends": "./tsconfig.nrx3.json") and set there the project's own target, lib, module, paths and include.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "strict": true, // TS-27, CQ-17: no implicit any; null and undefined are types
+    "noUncheckedIndexedAccess": true, // CQ-17: arr[i] may be undefined, so no-unnecessary-condition stays exact
+    "exactOptionalPropertyTypes": true, // CQ-17
+    "useUnknownInCatchVariables": true, // TS-27
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true, // TS-23
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true, // TS-05: type-only imports are written `import type`
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true
+  }
+}

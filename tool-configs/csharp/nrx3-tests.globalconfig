@@ -1,0 +1,14 @@
+# NRX3 standards: analyzer severities that differ in test projects (IsTestProject = true). Directory.Build.targets
+# adds this file to test projects only. Its level is above .globalconfig, so these lines win.
+is_global = true
+global_level = 200
+
+# Test names follow Microsoft's unit testing guidance: Method_Scenario_ExpectedBehavior (CQ-33 still applies).
+dotnet_diagnostic.CA1707.severity = none
+# xUnit requires awaiting without ConfigureAwait(false) in tests (xUnit1030).
+dotnet_diagnostic.CA2007.severity = none
+# Test inputs and expected values are the test's examples, not magic numbers. Business values still come from
+# their constants (CQ-23): a test asserts PriceCalculator.BulkQuantityThreshold, not 10.
+dotnet_diagnostic.S109.severity = none
+# Test data repeats short literals across test cases by design.
+dotnet_diagnostic.S1192.severity = none

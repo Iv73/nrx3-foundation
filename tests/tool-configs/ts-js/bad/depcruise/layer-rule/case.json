@@ -1,0 +1,5 @@
+{
+  "rule": "CQ-35, ADR layer rules (TEMPLATE section)",
+  "run": ["depcruise", "src", "--config", "layers.cjs"],
+  "expect": ["presentation-not-infrastructure"]
+}

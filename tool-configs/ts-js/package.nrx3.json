@@ -1,0 +1,27 @@
+{
+  "//": "nrx3 standards: merge into package.json. Versions verified together on 2026-12-18 (tests/tool-configs/ts-js). Vitest and Playwright are the project's own test dependencies; the ESLint plugins for them are listed here.",
+  "scripts": {
+    "lint": "eslint . --max-warnings=0 && npm run lint:dead-code && npm run lint:duplication && npm run lint:architecture",
+    "lint:dead-code": "knip",
+    "lint:duplication": "jscpd",
+    "lint:architecture": "depcruise src --config .dependency-cruiser.cjs",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "10.0.1",
+    "@vitest/eslint-plugin": "1.6.28",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import-x": "4.20.3",
+    "eslint-plugin-playwright": "2.12.3",
+    "globals": "17.15.0",
+    "jscpd": "5.4.4",
+    "knip": "6.56.2",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

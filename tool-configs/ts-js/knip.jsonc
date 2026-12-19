@@ -1,0 +1,30 @@
+// nrx3 standards: knip finds what nothing uses: files, exports, types, enum members, dependencies (AG-16, TS-03).
+// Run: npx knip (whole project; it exits 1 on any finding). Knip's plugins find the entry points of the tools the
+// project uses (Vite, Vitest, Playwright, ESLint, Angular, Next.js...); add under "entry" only the entry points no
+// plugin knows, each with a comment saying who loads it. Never silence a finding to get green (AG-26): remove the
+// dead code, or add it to an "ignore..." list with a comment naming who uses it (AG-17).
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // TS-03: export only what another module uses; an export used only in its own file is reported.
+  "ignoreExportsUsedInFile": false,
+  // Every issue type is an error (AG-16, TS-03).
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "optionalPeerDependencies": "error",
+    "unlisted": "error",
+    "binaries": "error",
+    "unresolved": "error",
+    "exports": "error",
+    "nsExports": "error",
+    "types": "error",
+    "nsTypes": "error",
+    "enumMembers": "error",
+    "namespaceMembers": "error",
+    "duplicates": "error",
+    "cycles": "error",
+  },
+  // A stale or useless knip setting is reported as an error too.
+  "treatConfigHintsAsErrors": true,
+}

@@ -1,0 +1,65 @@
+# One line per expected finding: <fixture folder> <linter> <text the finding must contain>.
+# check.py fails when a line finds no matching finding, or when a fixture folder has no line here.
+ag16dead unused func unusedHelper is unused
+ag16dead unparam prefix is unused
+ag16dead wastedassign assigned to result
+ag16unreachable govet unreachable code
+ag16unreachable revive unreachable-code
+ag16unreachable ineffassign ineffectual assignment to total
+ag27nolint nolintlint should provide explanation
+ag27nolint nolintlint should mention specific linter
+ag27nolint nolintlint is unused for linter "mnd"
+cq01names revive redefinition of the built-in function len
+cq01names staticcheck ST1011
+cq02magic mnd Magic number: 1800
+cq02magic mnd Magic number: 3, in <condition>
+cq02magic mnd Magic number: 5, in <return>
+cq02magic usestdlibvars http.StatusOK
+cq02perm mnd Magic number: 512
+cq02repeated goconst customer-premium
+cq07flag revive flag-parameter
+cq17exhaustive exhaustive missing cases in switch
+cq20body bodyclose response body must be closed
+cq20cancel govet lostcancel
+cq20rows rowserrcheck rows.Err must be checked
+cq20rows sqlclosecheck was not closed
+cq23dupl dupl lines are duplicate of
+go01gofmt gofmt File is not properly formatted
+go02errname revive error-naming
+go02naming revive var-naming: don't use ALL_CAPS
+go03util revive package-naming
+go04receiver revive don't use generic names such as "this"
+go04receiver revive receiver name counter is longer than 2 characters
+go04receiver staticcheck ST1016
+go05initialism revive type UserId should be UserID
+go05initialism revive func ProfileUrl should be ProfileURL
+go09doc revive exported function Exported should have comment
+go09doc revive comment on exported function Answer should be of the form
+go10pkgcomment revive should have a package comment
+go11alias revive redundant-import-alias
+go11imports gci File is not properly formatted
+go12blank revive blank-imports
+go12dot revive dot-imports
+go13errorlast revive error should be the last type
+go14errcheck errcheck `os.WriteFile` is not checked
+go14errcheck errcheck `os.Remove` is not checked
+go14errcheck errcheck Error return value is not checked
+go14errors errorlint type assertion on error
+go14errors nilerr but it returns nil
+go14errors nilnesserr return a nil value error
+go15errstring revive error-strings
+go16nilnil nilnil return both a `nil` error and an invalid value
+go17earlyreturn revive early-return
+go17errorflow revive indent-error-flow
+go18errorlint errorlint comparing with == will fail on wrapped errors
+go19deepexit revive deep-exit
+go20ctx revive context-as-argument
+go20ctxtest usetesting could be replaced by t.Context()
+go23copylock govet copylocks
+go24unexportedreturn revive unexported-return
+go25unkeyed govet composites
+go28any revive use-any
+go28any revive useless-break
+go28any gocritic sprintfQuotedString
+go29rand gosec G404
+go33fatalgoroutine govet testinggoroutine

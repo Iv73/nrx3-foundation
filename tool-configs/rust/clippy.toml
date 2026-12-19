@@ -1,0 +1,15 @@
+# NRX3 standards: Clippy configuration (thresholds and lists). Lint levels are in cargo-lints.toml.
+# Place this file next to the crate's (or workspace's) Cargo.toml. Clippy rejects unknown keys.
+# Checked with Clippy 0.1.98 (Rust 1.98.1).
+
+allow-unwrap-in-tests = true                     # RS-24: unwrap() is the idiom in #[test] code; production code uses expect()
+too-many-lines-threshold = 60                    # CQ-11: a function longer than 60 lines is split
+max-fn-params-bools = 1                          # CQ-07, RS-10: two or more bool parameters are mode flags
+excessive-nesting-threshold = 5                  # CQ-10: guard clauses instead of deep nesting
+
+disallowed-methods = [
+    { path = "std::panic::catch_unwind", reason = "RS-23: do not call panic::catch_unwind" },
+    { path = "std::sync::PoisonError::into_inner", reason = "RS-22: never reach inside a poisoned mutex" },
+    { path = "std::sync::PoisonError::get_ref", reason = "RS-22: never reach inside a poisoned mutex" },
+    { path = "std::sync::PoisonError::get_mut", reason = "RS-22: never reach inside a poisoned mutex" },
+]

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.nrx3.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["node"]
+  },
+  "include": ["src", "e2e", "*.config.ts"]
+}
