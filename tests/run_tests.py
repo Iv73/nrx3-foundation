@@ -810,6 +810,17 @@ def test_installer_merges(tmp: Path, env: dict) -> None:
     angular = (root / ".claude" / "rules" / "nrx3-standards" / "angular-dev.md").read_text(encoding="utf-8")
     expect("installer: Angular rule paths start at the web folder", '"frontend/src/**/*.ts"' in angular,
            angular[:300])
+    own = tmp / "own-eslint-project"
+    own.mkdir()
+    sh(["git", "init", "-q"], own, env=env)
+    (own / "package.json").write_text('{"name": "own", "devDependencies": {"eslint": "^10.0.0"}}\n', encoding="utf-8")
+    (own / "eslint.config.mjs").write_text("export default [];\n", encoding="utf-8")
+    code, out, err = sh([sys.executable, str(KIT / "install.py"), "--target", str(own), "--lifecycle",
+                         "pre-release", "--langs", "react"], KIT, env=env)
+    dev = json.loads((own / "package.json").read_text(encoding="utf-8"))["devDependencies"]
+    expect("installer: a project with its own ESLint config gets no plugin only the kit's config imports",
+           code == 0 and "eslint-plugin-jsx-a11y-x" not in dev and "globals" not in dev and "knip" in dev
+           and "eslint-plugin-jsx-a11y-x@0.2.1" in out and list(dev) == sorted(dev), out + err + str(dev))
     broken = tmp / "broken-project"
     (broken / ".claude").mkdir(parents=True)
     sh(["git", "init", "-q"], broken, env=env)

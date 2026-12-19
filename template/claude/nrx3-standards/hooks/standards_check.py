@@ -174,14 +174,15 @@ def check_ts_js_project(base: Path, timeout: int, config: dict, report: Report) 
     if config.get("typeCheck", True) and tsc and (base / "tsconfig.json").exists():
         report.result(f"tsc --noEmit ({base.name})", *c.run([tsc, "--noEmit", "-p", "tsconfig.json"], base, timeout))
     knip, jscpd, depcruise = (c.node_bin(base, n) for n in ("knip", "jscpd", "depcruise"))
-    if knip and any((base / n).exists() for n in ("knip.json", "knip.jsonc", ".knip.json", ".knip.jsonc")):
+    if knip and any((base / n).exists() for n in c.KNIP_CONFIGS):
         report.result(f"knip, unused files, exports and dependencies ({base.name})", *c.run([knip], base, timeout))
     if jscpd and (base / ".jscpd.json").exists():
         report.result(f"jscpd, duplicated code ({base.name})", *c.run([jscpd], base, timeout))
-    if depcruise and (base / ".dependency-cruiser.cjs").exists():
+    cruiser = next((n for n in c.DEPCRUISE_CONFIGS if (base / n).exists()), None)
+    if depcruise and cruiser:
         target = "src" if (base / "src").is_dir() else "."
         report.result(f"dependency-cruiser, layers and cycles ({base.name})",
-                      *c.run([depcruise, target, "--config", ".dependency-cruiser.cjs"], base, timeout))
+                      *c.run([depcruise, target, "--config", cruiser], base, timeout))
 
 
 def check_sql(files, root, timeout, config, report):

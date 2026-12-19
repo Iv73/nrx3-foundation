@@ -80,10 +80,13 @@ TOOL_FILES = [
 ]
 # Web tool files, in the web app's folder: (template file, names that mean "already configured").
 WEB_FILES = [
-    ("ts-js/knip.jsonc", ["knip.json", "knip.jsonc", ".knip.json", ".knip.jsonc", "knip.ts"]),
+    ("ts-js/knip.jsonc", ["knip.json", "knip.jsonc", ".knip.json", ".knip.jsonc", "knip.ts", "knip.js",
+                          "knip.config.ts", "knip.config.js"]),
     ("ts-js/.jscpd.json", [".jscpd.json"]),
     ("ts-js/.dependency-cruiser.cjs", [".dependency-cruiser.cjs", ".dependency-cruiser.js",
-                                        ".dependency-cruiser.json"]),
+                                        ".dependency-cruiser.mjs", ".dependency-cruiser.json",
+                                        "dependency-cruiser.config.mjs",
+                                        "dependency-cruiser.config.cjs", "dependency-cruiser.config.js"]),
     ("ts-js/tsconfig.nrx3.json", ["tsconfig.nrx3.json"]),
 ]
 ESLINT_NAMES = ["eslint.config.js", "eslint.config.mjs", "eslint.config.cjs", "eslint.config.ts",
@@ -402,7 +405,13 @@ def install_web_tools(inst: Installer, langs: list[str], web_dir: Path) -> None:
             inst.skip(f"{rel_web}/{found[0]}", f"already there: merge tool-configs/{src} by hand")
         else:
             inst.copy(TOOL_CONFIGS / src, web_dir / name, "(tool config)")
-    merge_package_json(inst, web_dir, TOOL_CONFIGS / profile / "package.nrx3.json")
+    # A project that keeps its own ESLint configuration does not get the plugins only the kit's configuration imports:
+    # knip would report them as unused.
+    kit_eslint = TOOL_CONFIGS / profile / "eslint.config.mjs"
+    imports = re.findall(r"^import .* from '((?:@[^/']+/)?[^/'.][^/']*)", kit_eslint.read_text(encoding="utf-8"),
+                         re.MULTILINE)
+    eslint_only = set(imports) - {"eslint"} if eslint_found else set()
+    merge_package_json(inst, web_dir, TOOL_CONFIGS / profile / "package.nrx3.json", eslint_only)
     if web_dir == inst.target:
         install_prettierignore(inst)
 
@@ -422,11 +431,12 @@ def install_prettierignore(inst: Installer) -> None:
     inst.write(dest, content, "(kit files out of Prettier)")
 
 
-def merge_package_json(inst: Installer, web_dir: Path, kit_file: Path) -> None:
+def merge_package_json(inst: Installer, web_dir: Path, kit_file: Path, eslint_only: set[str] = frozenset()) -> None:
     """Adds the kit's lint scripts and tool versions to package.json; never changes what the project already declares.
 
     A tool the project already lists (in dependencies or devDependencies) keeps the project's version: a different
-    major version is reported, since the kit's configurations are tested with the kit's versions.
+    major version is reported, since the kit's configurations are tested with the kit's versions. The plugins in
+    `eslint_only` are only named, for a project that keeps its own ESLint configuration.
     """
     package = web_dir / "package.json"
     rel = package.relative_to(inst.target).as_posix()
@@ -444,11 +454,18 @@ def merge_package_json(inst: Installer, web_dir: Path, kit_file: Path) -> None:
             notes.append(f"script '{key}' kept (kit: {value})")
     declared = {**(data.get("dependencies") or {}), **(data.get("devDependencies") or {})}
     dev = data.setdefault("devDependencies", {})
+    skipped = []
     for name, version in kit["devDependencies"].items():
-        if name not in declared:
+        if name not in declared and name in eslint_only:
+            skipped.append(f"{name}@{version}")
+        elif name not in declared:
             dev[name] = version
         elif _major(declared[name]) != _major(version):
             notes.append(f"{name} {declared[name]} kept (kit tested with {version})")
+    data["devDependencies"] = dict(sorted(dev.items()))
+    if skipped:
+        notes.append("not added, since the project keeps its ESLint configuration (add them if you merge the kit's "
+                     "rules): " + ", ".join(skipped))
     inst.write(package, dump_json(data, indent), "(nrx3 lint scripts and tools)")
     if notes:
         inst.log.append(f"  note: {rel}: " + "; ".join(notes) + ". Align them, or check the kit's configs still run.")

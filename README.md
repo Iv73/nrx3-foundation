@@ -167,7 +167,7 @@ are removed.
 ## What is tested, and what is not
 
 - `python tests/run_tests.py` covers the hooks, the installer and the upgrade from 1.x. On Windows 11 with Git Bash,
-  Python 3.14, Node 26, Go 1.27, Rust 1.98, .NET 10, SQLFluff 4.6.1 and Squawk 2.75.0: 140 passed, 1 skipped. The
+  Python 3.14, Node 26, Go 1.27, Rust 1.98, .NET 10, SQLFluff 4.6.1 and Squawk 2.75.0: 141 passed, 1 skipped. The
   skipped test is the C# stand-in test, which runs on Linux and macOS only.
 - Each tool configuration is proven on its own (`tests/tool-configs/<language>/`, each has a README with the
   command). A realistic clean project passes with zero findings, and each faulty fixture fails with exactly its rule.

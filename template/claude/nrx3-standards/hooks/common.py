@@ -93,6 +93,13 @@ DEFAULT_CONFIG = {
     "exclude": [],
 }
 
+# The names knip and dependency-cruiser configurations go by; the stop check uses the project's own.
+KNIP_CONFIGS = ["knip.json", "knip.jsonc", ".knip.json", ".knip.jsonc", "knip.ts", "knip.js", "knip.config.ts",
+               "knip.config.js"]
+DEPCRUISE_CONFIGS = [".dependency-cruiser.cjs", ".dependency-cruiser.js", ".dependency-cruiser.mjs",
+                    ".dependency-cruiser.json", "dependency-cruiser.config.mjs",
+                    "dependency-cruiser.config.cjs", "dependency-cruiser.config.js"]
+
 MAX_TOOL_OUTPUT = 3000
 MAX_TOTAL_OUTPUT = 9000
 
@@ -185,8 +192,8 @@ def relative(path: Path, root: Path) -> str | None:
 # The kit's tool configurations, wherever they sit: weakening one needs the human (AG-36), so an edit is shown to them.
 PROTECTED_NAMES = frozenset({
     "eslint.config.mjs", "eslint.config.js", "eslint.config.cjs", "eslint.config.ts", "eslint.config.mts",
-    ".prettierrc.json", ".prettierignore", "knip.json", "knip.jsonc", ".jscpd.json", ".dependency-cruiser.cjs",
-    ".dependency-cruiser.js", "tsconfig.nrx3.json", ".golangci.yml", ".golangci.yaml", ".globalconfig",
+    ".prettierrc.json", ".prettierignore", ".jscpd.json", "tsconfig.nrx3.json", ".golangci.yml", ".golangci.yaml",
+    ".globalconfig", *KNIP_CONFIGS, *DEPCRUISE_CONFIGS,
     "nrx3-tests.globalconfig", "Directory.Build.props", "Directory.Build.targets", "clippy.toml", "rustfmt.toml",
     ".sqlfluff", ".squawk.toml", ".editorconfig",
 })
