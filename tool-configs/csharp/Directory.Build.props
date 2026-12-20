@@ -1,7 +1,7 @@
 <Project>
   <!--
-    NRX3 standards: build settings for every C# project under this folder. Rule IDs refer to code-quality.md (CQ-xx),
-    csharp-dev.md (CS-xx) and agent-conduct.md (AG-xx). Analyzer severities are in .globalconfig (all projects) and
+    nrx3 standards: build settings for every C# project under this folder. Rule IDs refer to code-quality.md (CQ-xx),
+    csharp-dev.md (CS-xx) and AGENTS.md (AG-xx). Analyzer severities are in .globalconfig (all projects) and
     nrx3-tests.globalconfig (test projects, added by Directory.Build.targets); code style and naming in .editorconfig.
   -->
   <PropertyGroup>

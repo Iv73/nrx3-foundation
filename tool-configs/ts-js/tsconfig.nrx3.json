@@ -1,5 +1,6 @@
 // nrx3 standards: the compiler options the kit relies on. Extend it from the project's tsconfig.json
-// ("extends": "./tsconfig.nrx3.json") and set there the project's own target, lib, module, paths and include.
+// ("extends": "./tsconfig.nrx3.json"). The checks come first; target, lib, module, moduleResolution and
+// resolveJsonModule at the end are only defaults: set the project's own in tsconfig.json, with its paths and include.
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {

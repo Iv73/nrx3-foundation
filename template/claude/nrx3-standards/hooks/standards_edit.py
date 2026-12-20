@@ -95,7 +95,7 @@ def main() -> int:
     file = Path(file_path)
     if c.relative(file, root) is not None:
         c.record_edit(event, str(file), root)
-    if not file.is_file() or c.is_excluded(file, root, config):
+    if not file.is_file() or c.is_excluded(file, root, config) or c.is_generated(file, root, config):
         return 0
     lang = c.language_of(file, config)
     note = format_file(file, lang, root, config, event) if lang else None

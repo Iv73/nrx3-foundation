@@ -1,9 +1,9 @@
-# NRX3 standards: golangci-lint configuration for Go modules (go-dev.md, code-quality.md, agent-conduct.md).
+# nrx3 standards: golangci-lint configuration for Go modules (go-dev.md, code-quality.md, AGENTS.md).
 # Verified with golangci-lint 2.13.2 (config format version 2) and Go 1.27.1.
 # Place this file at the root of each Go module (next to go.mod). Every finding fails the run: there is no "warn".
 # Fixtures that prove each rule fires, and a realistic module that passes clean: tests/tool-configs/go/.
 # Each rule line names the kit rule it enforces. A finding is suppressed only with a specific linter name and a reason
-# on the same line, in the form agent-conduct.md AG-27 gives for Go; nolintlint rejects any other form.
+# on the same line, in the form AGENTS.md AG-27 gives for Go; nolintlint rejects any other form.
 version: "2"
 
 run:

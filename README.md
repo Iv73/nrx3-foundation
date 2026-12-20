@@ -23,6 +23,12 @@ shared resources (CQ-33); user interface rules for languages and accessibility, 
 (CQ-36 to CQ-38); routine size checked in TS/JS (CQ-08, CQ-10, CQ-11); PostgreSQL migrations checked for long locks
 once released (PG-24).
 
+Version 2.2 comes from the first real project updated to 2.1. A project that keeps its own ESLint config is checked
+for every kit rule it lacks (AG-36, `eslintRulesOff`); files a tool generates are left out of the linters
+(`generated`); the size and assertion thresholds are written in the rules (CQ-08, CQ-10, CQ-11, CQ-33); a review
+round that found only wording ends once it is fixed (AG-37); HTTP status codes are not magic numbers (CQ-02); a
+test's computed fallback and `?? null` are allowed (CQ-17); Prettier formats the project's own part of AGENTS.md.
+
 ## What is in the kit
 
 ```
@@ -162,22 +168,25 @@ are removed.
 | `maxStopBlocks` | refusals in a row before an agent may stop (default 3) |
 | `askCommands` | shell commands that need the human's approval each time, by prefix (default `["git push"]`; add e.g. `"git reset --hard"`) |
 | `migrations` | globs of the PostgreSQL migration files Squawk checks once the project is `released` (PG-24) |
+| `eslintRulesOff` | kit ESLint rules the human agreed to leave out of the project's own ESLint config, each with its reason (AG-36); the stop check blocks on any other kit rule the config lacks |
+| `generated` | globs of files a tool writes (e.g. drizzle-kit migrations): never formatted, linted or checked by the charter checks; Squawk still checks those in `migrations` |
 | `sqlDialect`, `commandTimeoutSeconds`, `exclude` | SQLFluff dialect without a `.sqlfluff`, per-tool timeout, globs the hooks never touch |
 
 ## What is tested, and what is not
 
 - `python tests/run_tests.py` covers the hooks, the installer and the upgrade from 1.x. On Windows 11 with Git Bash,
-  Python 3.14, Node 26, Go 1.27, Rust 1.98, .NET 10, SQLFluff 4.6.1 and Squawk 2.75.0: 141 passed, 1 skipped. The
+  Python 3.14, Node 26, Go 1.27, Rust 1.98, .NET 10, SQLFluff 4.6.1 and Squawk 2.75.0: 146 passed, 1 skipped. The
   skipped test is the C# stand-in test, which runs on Linux and macOS only.
 - Each tool configuration is proven on its own (`tests/tool-configs/<language>/`, each has a README with the
   command). A realistic clean project passes with zero findings, and each faulty fixture fails with exactly its rule.
-  Proven: TS/JS, React and Angular (103 checks), C# (42 fixtures), Go (63 findings), Rust (37 fixtures), T-SQL and
+  Proven: TS/JS, React and Angular (107 checks), C# (42 fixtures), Go (63 findings), Rust (37 fixtures), T-SQL and
   PostgreSQL (62 and 52 checks).
 - **Used on a real project: TypeScript only.** For C#, Go, Rust, Angular and SQL, the configurations have only been
   proven on fixtures. Expect a few false positives on a large real codebase; report them so the kit is fixed (AG-36).
-- Known gaps (the rules without a `[tool]` mark): no tool checks magic numbers in Rust or SQL, duplication in Rust or SQL,
-  "one behaviour per test" outside TS, business logic in presentation code outside TS layer rules, or accessibility
-  outside React and Angular templates. These rules rest on the agents and the reviewer.
+- Known gaps (the rules without a `[tool]` mark): no tool checks magic numbers in Rust or SQL, duplication in Rust
+  or SQL, "one behaviour per test" outside TS, business logic in presentation code outside TS layer rules, or
+  accessibility outside HTML elements in React and Angular templates (React Native included). These rules rest on
+  the agents and the reviewer.
 - Left to the project's CI, not run by the hooks (too slow for each stop, or about the whole repository): secret
   scanning (Gitleaks), dependency audits (osv-scanner, `npm audit`), accessibility of the running pages (axe-core in
   end-to-end tests), mutation testing (Stryker) and coverage thresholds.

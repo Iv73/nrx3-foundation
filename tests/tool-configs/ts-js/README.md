@@ -12,6 +12,10 @@
 
 Fixtures: `good/` and `bad/` in this folder (ts-js), in `../react/` and in `../angular/`.
 
+The run also compares the rules each kit config turns on, as errors, for a source file (`eslint --print-config`)
+with `template/claude/nrx3-standards/eslint-rules.json`, the list the stop hook uses to find kit rules a project's
+own ESLint config lacks (AG-36). After changing a config, run with `--write-rules` to rewrite that list.
+
 ## Run
 
 Requires Node 22 or later and network access for the first `npm install`. From the kit's root:

@@ -167,9 +167,11 @@ catch them.
 
 - **AG-36** Every rule a tool can check is checked by that tool: the project runs the kit's tool configurations,
   through the hooks, `verifyCommands` and CI. Removing, weakening or narrowing a check (a rule set to warn, a raised
-  threshold, an excluded folder) needs the human's approval and a written reason. An accepted ADR that fixes layers
-  or allowed dependencies is written as architecture rules the same day (TS/JS: the TEMPLATE section of
-  `.dependency-cruiser.cjs`), so a wrong import fails the check instead of waiting for a review. The same holds for
+  threshold, an excluded folder) needs the human's approval and a written reason. A project that keeps its own
+  ESLint config still turns on every rule of the kit's; the stop check compares them, and a rule left out with the
+  human's approval is listed in `eslintRulesOff` with its reason. An accepted ADR that fixes layers
+  or allowed dependencies is written as architecture rules the same day (TS/JS: the project's dependency-cruiser
+  configuration, `.dependency-cruiser.cjs` or its ESM form), so a wrong import fails the check instead of waiting for a review. The same holds for
   any rule the human states that a tool can check: the change that applies the rule adds its check, and the ADR or
   specification that records the rule names it. A check the project writes says exactly what it catches and what
   it does not, and its test gives at least one sample it must catch and one it must let through.
@@ -177,7 +179,9 @@ catch them.
   (shared modules, calls across areas); at the end of a feature and before a release, the whole repository, one
   reviewer per area (procedure: `.claude/nrx3-standards/review/agent-conduct-rev.md`). Reviewers get the human's
   decisions that apply, so they do not raise them again. Each finding is checked in the code before it is fixed;
-  the human decides on findings that change a requirement or an accepted decision.
+  the human decides on findings that change a requirement or an accepted decision. A fix that only corrects wording
+  (a comment, a message, a document) and changes no behaviour, check or decision is made in passing, without
+  another review round.
 - **AG-38** When `requirements` lists requirement documents, every requirement identifier is cited by at least one
   test, in its name or its tag. The stop check blocks on a requirement you worked on (named in your report or in the
   code you changed) that no test cites; the others are listed as a note until their slice is built.

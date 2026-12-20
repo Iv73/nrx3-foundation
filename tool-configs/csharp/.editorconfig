@@ -1,11 +1,11 @@
-# NRX3 standards: .editorconfig for C# projects.
+# nrx3 standards: .editorconfig for C# projects.
 #
 # Base: the .editorconfig of the dotnet/docs repository, which Microsoft's C# coding conventions page suggests as a
 # starting point (https://github.com/dotnet/docs/blob/main/.editorconfig, MIT licence, Copyright (c) Microsoft
-# Corporation), copied unchanged below, down to the "NRX3 overrides" section.
+# Corporation), copied unchanged below, down to the "nrx3 overrides" section.
 # The overrides at the end are the kit's: they raise the rules that enforce a kit rule to "error", so that
 # `dotnet build` (EnforceCodeStyleInBuild, see Directory.Build.props) and `dotnet format --verify-no-changes` fail on
-# them. Each override names the kit rule it enforces (code-quality.md CQ-xx, csharp-dev.md CS-xx, agent-conduct.md
+# them. Each override names the kit rule it enforces (code-quality.md CQ-xx, csharp-dev.md CS-xx, AGENTS.md
 # AG-xx). Analyzer severities that differ in test projects live in .globalconfig and nrx3-tests.globalconfig.
 
 # editorconfig.org
@@ -222,7 +222,7 @@ end_of_line = crlf
 trim_trailing_whitespace = false
 
 # ---------------------------------------------------------------------------------------------------------------
-# NRX3 overrides (kit decisions, not part of the dotnet/docs file). Every rule below is an error: under
+# nrx3 overrides (kit decisions, not part of the dotnet/docs file). Every rule below is an error: under
 # TreatWarningsAsErrors a warning fails the build too, but "error" also makes `dotnet format` report it.
 # ---------------------------------------------------------------------------------------------------------------
 [*.{cs,vb}]

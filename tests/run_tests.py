@@ -303,6 +303,22 @@ def test_ts(p: Project) -> None:
     code, out, err = p.check(session())
     expect("ts: stop hook passes on clean code", code == 0, out + err)
     p.git_reset()
+    kit_config = (p.root / "eslint.config.mjs").read_text(encoding="utf-8")
+    write(p.root / "eslint.config.kit.mjs", kit_config)
+    write(p.root / "eslint.config.mjs", "import kit from './eslint.config.kit.mjs';\n\n"
+                                        "export default [...kit, { rules: { eqeqeq: 'off', curly: 'warn' } }];\n")
+    p.git_reset()
+    write(p.root / "src" / "a.ts", "export function eq(a: number, b: number): boolean {\n  return a !== b;\n}\n")
+    code, _, err = p.check(session())
+    expect("ts: a project's own ESLint config that drops kit rules blocks, naming them (AG-36)",
+           code == 2 and "eqeqeq" in err and "curly" in err and "eslintRulesOff" in err, err)
+    p.set_config(eslintRulesOff={"eqeqeq": "test", "curly": "test"})
+    code, out, err = p.check(session())
+    expect("ts: kit rules left out with a reason in eslintRulesOff pass (AG-36)", code == 0, out + err)
+    p.set_config(eslintRulesOff={})
+    write(p.root / "eslint.config.mjs", kit_config)
+    (p.root / "eslint.config.kit.mjs").unlink()
+    p.git_reset()
 
 
 def test_csharp_with_shim(p: Project, tmp: Path) -> None:
@@ -599,6 +615,9 @@ def test_hygiene_forms() -> None:
     expect("hygiene: squawk-ignore needs its reason on the same line (AG-27)",
            hygiene.suppression_problem("-- squawk-ignore require-lock-timeout") is not None
            and hygiene.suppression_problem("-- squawk-ignore require-lock-timeout -- set by the runner") is None)
+    expect("hygiene: a skipped test quoted in a string is a sample, not a skipped test (AG-36)",
+           not hygiene.SKIPPED_TEST.search(hygiene.without_strings("  { code: 'context.skip();' },"))
+           and hygiene.SKIPPED_TEST.search(hygiene.without_strings("it.skip('parses', () => {")) is not None)
     expect("hygiene: #[allow] is refused even with a reason (AG-27)",
            hygiene.suppression_problem('#[allow(dead_code, reason = "x")]') is not None)
     expect("hygiene: the name without its history word",
@@ -821,6 +840,14 @@ def test_installer_merges(tmp: Path, env: dict) -> None:
     expect("installer: a project with its own ESLint config gets no plugin only the kit's config imports",
            code == 0 and "eslint-plugin-jsx-a11y-x" not in dev and "globals" not in dev and "knip" in dev
            and "eslint-plugin-jsx-a11y-x@0.2.1" in out and list(dev) == sorted(dev), out + err + str(dev))
+    write(own / ".prettierignore", ".claude/\n# nrx3 standards: the kit's files\nAGENTS.md\nCLAUDE.md\n")
+    sh([sys.executable, str(KIT / "install.py"), "--target", str(own), "--lifecycle", "pre-release", "--langs",
+        "react"], KIT, env=env)
+    ignore = (own / ".prettierignore").read_text(encoding="utf-8")
+    agents = (own / "AGENTS.md").read_text(encoding="utf-8")
+    expect("installer: AGENTS.md is no longer left out of Prettier; its kit block carries prettier-ignore marks",
+           "AGENTS.md" not in ignore and "CLAUDE.md" not in ignore and ".claude/" in ignore
+           and agents.count("<!-- prettier-ignore-start -->") == 1, ignore + agents[:300])
     broken = tmp / "broken-project"
     (broken / ".claude").mkdir(parents=True)
     sh(["git", "init", "-q"], broken, env=env)
@@ -881,6 +908,13 @@ def test_postgresql(tmp: Path, env: dict) -> None:
     write(root / "db" / "queries" / "q2.sql", locking)
     code, out, err = p.check(session())
     expect("postgresql: files outside `migrations` are not checked by squawk", "squawk" not in err, out + err)
+    p.git_reset()
+    p.set_config(generated=["db/migrations/**"])
+    write(root / "db" / "migrations" / "005_generated.sql",
+          'CREATE TABLE "Player" ("Id" integer PRIMARY KEY);\nCREATE INDEX "Player_idx" ON "Player" ("Id");\n')
+    code, out, err = p.check(session())
+    expect("postgresql: a generated migration skips SQLFluff, Squawk still checks it (PG-20, PG-24)",
+           code == 2 and "squawk" in err and "sqlfluff" not in err, out + err)
 
 
 def main() -> None:

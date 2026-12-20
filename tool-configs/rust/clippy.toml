@@ -1,4 +1,4 @@
-# NRX3 standards: Clippy configuration (thresholds and lists). Lint levels are in cargo-lints.toml.
+# nrx3 standards: Clippy configuration (thresholds and lists). Lint levels are in cargo-lints.toml.
 # Place this file next to the crate's (or workspace's) Cargo.toml. Clippy rejects unknown keys.
 # Checked with Clippy 0.1.98 (Rust 1.98.1).
 

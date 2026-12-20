@@ -1,6 +1,6 @@
-# NRX3 standards: analyzer severities for every C# project of the repository.
+# nrx3 standards: analyzer severities for every C# project of the repository.
 # The compiler loads this file by itself because it is named .globalconfig and sits above the projects.
-# Rule IDs in comments refer to code-quality.md (CQ-xx), csharp-dev.md (CS-xx) and agent-conduct.md (AG-xx).
+# Rule IDs in comments refer to code-quality.md (CQ-xx), csharp-dev.md (CS-xx) and AGENTS.md (AG-xx).
 # Directory.Build.props turns on every Microsoft analyzer (AnalysisMode All) and TreatWarningsAsErrors: every rule
 # that stays on fails the build. This file only names the rules that map to a kit rule, the rules the kit turns off
 # (each with its reason) and the rules whose severity differs in test projects (see nrx3-tests.globalconfig).

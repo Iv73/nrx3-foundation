@@ -1,7 +1,8 @@
 # nrx3 standards: SQLFluff configuration for PostgreSQL. https://github.com/sqlfluff/sqlfluff
-# Checked with sqlfluff 4.6.1 (tests/tool-configs/postgresql/README.md). Install: pip install "sqlfluff==4.6.1"
+# Checked with sqlfluff 4.6.1, proven in the nrx3-foundation repository (tests/tool-configs/postgresql).
+# Install: pip install "sqlfluff==4.6.1"
 # Every rule runs as an error: no rule is listed under "warnings", so any finding makes `sqlfluff lint` exit 1.
-# Each comment names the kit rule (postgresql-dev.md, code-quality.md, agent-conduct.md) the setting enforces.
+# Each comment names the kit rule (postgresql-dev.md, code-quality.md, AGENTS.md) the setting enforces.
 # "layout" means the layout that postgresql-dev.md leaves to SQLFluff (the manual publishes no layout guide).
 # Change a rule here, as a project decision recorded in an ADR, never file by file.
 # Not checked: the bodies of PL/pgSQL functions ($$ ... $$ with LANGUAGE plpgsql) are opaque strings to SQLFluff.
@@ -97,7 +98,7 @@ force_enable = True
 blocked_words = timestamp,timetz,current_time,char,bpchar,nchar,money,serial,serial2,serial4,serial8,smallserial,bigserial,inherits,sql_ascii
 blocked_regex = (?i)^"|^'sql_ascii'$
 
-# Rules on by default that enforce kit rules (no setting needed; each one proven by tests/tool-configs/postgresql/bad/):
+# Rules on by default that enforce kit rules (no setting needed; each one proven in the nrx3-foundation repository):
 # CV05: PG-09's NULL concern for direct comparisons (IS NULL, never = NULL).  AM04: no SELECT * (see README).
 # ST03, ST11, AL05, ST10: AG-16 (unused CTE, unused join, unused alias, condition that is always true).
 # AM05, AM06, AM08, AM09, RF01, RF02, CV12, ST05, ST07: CQ-15 (ambiguous queries and joins).

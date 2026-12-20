@@ -186,7 +186,7 @@ def install_kit_files(inst: Installer, langs: list[str], angular_paths: list[str
         inst.copy(TEMPLATE / "agents" / agent, inst.target / ".claude" / "agents" / agent, "(agent)")
 
     kit_dst = inst.target / ".claude" / "nrx3-standards"
-    for name in ["SOURCES.md", "VERSION"]:
+    for name in ["SOURCES.md", "VERSION", "eslint-rules.json"]:
         inst.copy(TEMPLATE / "nrx3-standards" / name, kit_dst / name)
     for hook in sorted((TEMPLATE / "nrx3-standards" / "hooks").iterdir()):
         if hook.is_file() and hook.suffix in {".py", ".sh"}:
@@ -195,9 +195,18 @@ def install_kit_files(inst: Installer, langs: list[str], angular_paths: list[str
         inst.remove(inst.target / rel, "(obsolete kit file)")
 
 
+# Prettier leaves the kit block as the kit wrote it and still formats the project's own text around it.
+PRETTIER_IGNORE_START = "<!-- prettier-ignore-start -->"
+PRETTIER_IGNORE_END = "<!-- prettier-ignore-end -->"
+
+
+def wrap(block: str) -> str:
+    return f"{BLOCK_START}\n{PRETTIER_IGNORE_START}\n{block.rstrip()}\n{PRETTIER_IGNORE_END}\n{BLOCK_END}\n"
+
+
 def with_block(current: str, block: str, top: bool) -> str:
     """The file's text with the kit block replaced, or added at the top or the end."""
-    wrapped = f"{BLOCK_START}\n{block.rstrip()}\n{BLOCK_END}\n"
+    wrapped = wrap(block)
     if BLOCK_START in current and BLOCK_END in current:
         start = current.index(BLOCK_START)
         end = current.index(BLOCK_END) + len(BLOCK_END)
@@ -213,7 +222,7 @@ def install_instructions(inst: Installer) -> None:
         dest = inst.target / name
         current = dest.read_text(encoding="utf-8") if dest.exists() else ""
         block = (PROJECT_TEMPLATE / name).read_text(encoding="utf-8")
-        outside = with_block(current, "", top).replace(f"{BLOCK_START}\n\n{BLOCK_END}", "")
+        outside = with_block(current, "", top).replace(wrap("").rstrip("\n"), "")
         if name == "CLAUDE.md" and re.search(r"^@AGENTS\.md\s*$", outside, re.M):
             block = re.sub(r"^@AGENTS\.md\s*\n", "", block, flags=re.M)  # the project imports it already
         updated = with_block(current, block, top)
@@ -416,19 +425,31 @@ def install_web_tools(inst: Installer, langs: list[str], web_dir: Path) -> None:
         install_prettierignore(inst)
 
 
-PRETTIER_IGNORE_LINES = [".claude/", "AGENTS.md", "CLAUDE.md"]
+PRETTIER_IGNORE_LINES = [".claude/"]
+# Kit 2.0 and 2.1 left AGENTS.md and CLAUDE.md out of Prettier whole; the kit block now carries prettier-ignore marks.
+PRETTIER_IGNORE_OLD = {"AGENTS.md", "CLAUDE.md"}
+PRETTIER_IGNORE_HEADER = "# nrx3 standards: the kit's files"
 
 
 def install_prettierignore(inst: Installer) -> None:
     """The kit's own files keep the kit's layout: `prettier --check .` must not rewrite or flag them."""
     dest = inst.target / ".prettierignore"
     current = dest.read_text(encoding="utf-8") if dest.exists() else ""
-    missing = [line for line in PRETTIER_IGNORE_LINES if line not in current.splitlines()]
-    if not missing:
-        return
-    content = current + ("" if current.endswith("\n") or not current else "\n") + \
-        "# nrx3 standards: the kit's files\n" + "\n".join(missing) + "\n"
-    inst.write(dest, content, "(kit files out of Prettier)")
+    lines = current.splitlines()
+    if PRETTIER_IGNORE_HEADER in lines:
+        start = lines.index(PRETTIER_IGNORE_HEADER) + 1
+        end = start
+        while end < len(lines) and lines[end].strip() and not lines[end].startswith("#"):
+            end += 1
+        lines[start:end] = [line for line in lines[start:end] if line not in PRETTIER_IGNORE_OLD]
+        if start == len(lines) or not lines[start].strip() or lines[start].startswith("#"):
+            del lines[start - 1]  # the header has nothing left under it
+    missing = [line for line in PRETTIER_IGNORE_LINES if line not in lines]
+    if missing:
+        lines += [PRETTIER_IGNORE_HEADER] * (PRETTIER_IGNORE_HEADER not in lines) + missing
+    content = "\n".join(lines) + "\n" if lines else ""
+    if content != current:
+        inst.write(dest, content, "(kit files out of Prettier)")
 
 
 def merge_package_json(inst: Installer, web_dir: Path, kit_file: Path, eslint_only: set[str] = frozenset()) -> None:

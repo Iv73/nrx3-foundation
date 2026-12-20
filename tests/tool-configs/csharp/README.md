@@ -8,7 +8,7 @@ These fixtures prove the files of `tool-configs/csharp/`:
 | `Directory.Build.targets` | adds `nrx3-tests.globalconfig` to test projects (`IsTestProject`)                                                                                                      |
 | `.globalconfig`           | analyzer severities (CA, Sonar S, xUnit) mapped to kit rules, and the rules turned off with their reason                                                               |
 | `nrx3-tests.globalconfig` | the four severities that differ in test projects                                                                                                                       |
-| `.editorconfig`           | the dotnet/docs base (MIT) plus the NRX3 overrides: naming, layout, style and dead-code rules as errors                                                                |
+| `.editorconfig`           | the dotnet/docs base (MIT) plus the nrx3 overrides: naming, layout, style and dead-code rules as errors                                                                |
 
 All five go to the root of the repository, above every `.csproj`.
 

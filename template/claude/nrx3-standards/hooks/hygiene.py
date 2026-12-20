@@ -29,6 +29,8 @@ SKIPPED_TEST = re.compile(
     r"(\[Ignore\b|\bSkip\s*=\s*\"|\bt\.Skip(Now|f)?\s*\(|#\[ignore\b|"
     r"\b(it|test|describe|context|suite)\.(skip|only)\s*\(|\b(xit|xtest|xdescribe|fit|fdescribe)\s*\()"
 )
+# The text of string literals (kept as empty quotes): a test of a lint rule quotes `it.skip(` as a sample (AG-36).
+STRING_LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|`(?:[^`\\]|\\.)*`')
 DEPRECATION = re.compile(r"(\[Obsolete\b|@deprecated\b|#\[deprecated\b|^\W*(//|/\*|\*)\s*Deprecated:)")
 # "copy" is left out: in identifiers it nearly always means text or clipboard copy (COPY_PADDING), not a duplicate.
 # Copies of files are caught by their file names (BACKUP_NAME).
@@ -91,6 +93,10 @@ def suppression_problem(line: str) -> str | None:
 
 # An attribute opened on one line and closed on a later one: a formatter splits a long one over lines.
 OPEN_ATTRIBUTE = re.compile(r"#!?\[\s*(?:allow|expect)\s*\(|\[\s*(?:assembly:\s*)?SuppressMessage\s*\(")
+
+
+def without_strings(line: str) -> str:
+    return STRING_LITERAL.sub(lambda m: m.group()[0] * 2, line)
 
 
 def statements(lines: list[str]) -> list[str]:
@@ -261,7 +267,7 @@ def check(root: Path, files: list[Path], config: dict, timeout: int, base: str =
                 blocking.append(f"{rel}: unfinished-work marker (AG-26): {snippet}")
             if not is_code:
                 continue
-            if SKIPPED_TEST.search(line):
+            if SKIPPED_TEST.search(without_strings(line)):
                 blocking.append(f"{rel}: skipped or focused test (AG-26): {snippet}")
             problem = suppression_problem(line)
             if problem:

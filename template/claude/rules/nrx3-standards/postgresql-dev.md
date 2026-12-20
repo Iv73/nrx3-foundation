@@ -32,11 +32,14 @@ Squawk on the migration files (`migrations` in config.json) once the project is 
 
 - **PG-04** [tool] MUST: Store points in time as `timestamptz`. Never `timestamp` (without time zone) for instants, even
   UTC ones; never `timetz` (`time with time zone`); never `CURRENT_TIME` (use `CURRENT_TIMESTAMP`, `now()`,
-  `CURRENT_DATE`, `LOCALTIMESTAMP` or `LOCALTIME` as appropriate). [PG-WIKI] [PG-TYPES]
+  `CURRENT_DATE`, `LOCALTIMESTAMP` or `LOCALTIME` as appropriate). SQLFluff refuses every `timestamp`: a date and
+  time that is not an instant (a wall-clock time kept with its own time zone column) carries its reason on the line,
+  `-- wall-clock time, zone in event_zone -- noqa: CV09` (AG-27). [PG-WIKI] [PG-TYPES]
 - **PG-05** SHOULD: To drop fractional seconds, use `date_trunc('second', ...)`, not `timestamp(0)` or
   `timestamptz(0)`, which round instead of truncating. [PG-WIKI]
 - **PG-06** [tool, partly] MUST: Text is `text` (or `varchar` without a limit). Never `char(n)`, even for fixed-length codes: use
-  `text` with a `CHECK` on length or format. `varchar(n)` only when the limit is a real rule of the domain. [PG-TYPES]
+  `text` with a `CHECK` on length or format. `varchar(n)` only when the limit is a real rule of the domain (no tool
+  refuses it: the reviewer asks for the rule). [PG-TYPES]
   [PG-WIKI]
 - **PG-07** [tool] MUST: Amounts of money are `numeric`, not `money` (except in one currency with additions and subtractions
   only). [PG-WIKI]
@@ -73,7 +76,9 @@ Squawk on the migration files (`migrations` in config.json) once the project is 
 - **PG-19** MUST: Every dynamic `EXECUTE` is flagged in the pull request so the reviewer checks it for injection.
   [nrx3]
 - **PG-20** SHOULD: Schema changes go through the project's migration tool, never by hand on a shared database.
-  [nrx3]
+  Migrations the tool generates (drizzle-kit, Prisma...) are listed in `generated` in config.json: the hooks neither
+  format nor lint them, since their quoting and layout are the tool's, and Squawk still checks them (PG-24). The
+  schema they come from follows these rules. [nrx3]
 
 ## Database and access
 

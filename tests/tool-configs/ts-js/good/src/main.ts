@@ -13,10 +13,17 @@ function sleep(milliseconds: number): Promise<void> {
   });
 }
 
+function serviceError(problem: string): Error {
+  return new Error(`Invoice service: ${problem}`);
+}
+
 async function loadInvoiceId(): Promise<string> {
   const response = await fetch('/api/invoices/latest');
+  if (response.status === 404) {
+    throw serviceError('no invoice yet');
+  }
   if (!response.ok) {
-    throw new Error(`Invoice service answered ${String(response.status)}`);
+    throw serviceError(`answered ${String(response.status)}`);
   }
   const body: unknown = await response.json();
   if (
@@ -25,7 +32,7 @@ async function loadInvoiceId(): Promise<string> {
     !('id' in body) ||
     typeof body.id !== 'string'
   ) {
-    throw new Error('Invoice service sent an invoice without an id');
+    throw serviceError('sent an invoice without an id');
   }
   return body.id;
 }

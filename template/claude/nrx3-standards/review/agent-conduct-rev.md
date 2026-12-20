@@ -60,6 +60,8 @@ both have written. A whole-repository review:
 4. Check every finding in the code before fixing it; drop those that do not hold.
 5. Sort the findings: blocking, non-blocking, and decisions for the human (any finding that changes a requirement or
    an accepted decision).
-6. Fix, then have the fixes reviewed. Repeat until a round finds nothing blocking or non-blocking. A point no
+6. Fix, then have the fixes reviewed. Repeat until a round finds nothing blocking or non-blocking; a round that
+   found only wording to correct (a comment, a message, a document, no behaviour, check or decision changed) ends
+   the review once that wording is fixed. A point no
    rule, specification or decision settles is a preference, not a finding: it goes to the human as a suggestion
    only when it matters.

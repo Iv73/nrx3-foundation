@@ -43,6 +43,10 @@ const DEFAULT_EXPORT_FILES = [
 /** NG-09: the application's selector prefix (angular.json "prefix"). */
 const SELECTOR_PREFIX = 'app';
 
+/** CQ-02: HTTP status codes are names in their own right, the same in every API and every test. */
+// prettier-ignore
+const HTTP_STATUS_CODES = [200, 201, 202, 204, 301, 302, 304, 400, 401, 403, 404, 405, 409, 410, 412, 413, 415, 422,
+  429, 500, 502, 503, 504];
 /** CQ-33: one behaviour per test. Raise only with a written reason. */
 const MAX_UNIT_EXPECTS = 3;
 const MAX_E2E_EXPECTS = 5;
@@ -218,14 +222,20 @@ const RESTRICTED_SYNTAX = [
     message: 'No `this` in a static context; name the class (TS-14).',
   },
   {
-    selector: 'ThrowStatement > CallExpression[callee.name=/Error$/]',
+    // An error class (Error, TypeError, HttpError) called without `new`; a factory (buildError()) is a function.
+    selector:
+      'ThrowStatement > CallExpression[callee.name=/^([A-Z][A-Za-z0-9]*)?Error$/]',
     message: 'Create the error with `new` (TS-24).',
   },
 ];
 // CQ-17: a test fails on a missing value; it never replaces it with a made-up one.
 const RESTRICTED_TEST_SYNTAX = [
   {
-    selector: "LogicalExpression[operator='??']",
+    // A made-up fallback: a literal (except null, which says "absent"), a text, a list, an object or a variable.
+    // A computed fallback (a call, a property) invents nothing and stays allowed.
+    selector:
+      "LogicalExpression[operator='??'] > :matches(Literal[raw!='null'], TemplateLiteral, ArrayExpression, " +
+      "ObjectExpression, Identifier[name!='undefined']).right",
     message: 'A test fails on a missing value instead of replacing it (CQ-17).',
   },
   {
@@ -370,7 +380,7 @@ export default defineConfig([
       'nrx3/no-magic-numbers': [
         'error',
         {
-          ignore: [-1, 0, 1],
+          ignore: [-1, 0, 1, ...HTTP_STATUS_CODES],
           detectObjects: true,
           ignoreArrayIndexes: true,
           ignoreEnums: true,

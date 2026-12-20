@@ -25,6 +25,7 @@ commit, for merged work) and exits 1 when something is red.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -158,6 +159,7 @@ def check_ts_js(files, root, timeout, config, report, project_wide: bool):
             if eslint_major(eslint, base, timeout) >= 9:
                 cmd.append("--no-warn-ignored")
             report.result(f"eslint ({base.name})", *c.run(cmd + rel(group, base), base, timeout))
+            check_eslint_coverage(group, base, eslint, timeout, config, report)
         else:
             report.missing("eslint", f"TS/JS lint in {base.name}")
         prettier = c.node_bin(base, "prettier")
@@ -166,6 +168,47 @@ def check_ts_js(files, root, timeout, config, report, project_wide: bool):
                           *c.run([prettier, "--check", "--log-level", "warn", *rel(group, base)], base, timeout))
         if project_wide:
             check_ts_js_project(base, timeout, config, report)
+
+
+KIT_ESLINT_RULES = Path(__file__).resolve().parent.parent / "eslint-rules.json"
+TEST_FILE = re.compile(r"(\.(test|spec)\.|(^|/)(e2e|__tests__|testing|test-support)/)")
+
+
+def check_eslint_coverage(group, base: Path, eslint: str, timeout: int, config: dict, report: Report) -> None:
+    """AG-36: a project that keeps its own ESLint config still turns on, as errors, every rule of the kit's config.
+
+    Compared on one changed source file of each kind (.ts, and .tsx for React), with `eslint --print-config`. A rule
+    the human agreed to leave out is listed in `eslintRulesOff` with its reason.
+    """
+    try:
+        kit = json.loads(KIT_ESLINT_RULES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    langs = config.get("programmingLanguages", [])
+    profile = "angular" if "angular" in langs else "react" if "react" in langs else "ts-js"
+    off = config.get("eslintRulesOff") or {}
+    for kind, expected in (kit.get(profile) or {}).items():
+        sample = next((f for f in group if f.suffix == "." + kind
+                       and not TEST_FILE.search(c.relative(f, base) or f.name)), None)
+        if sample is None:
+            continue
+        code, output = c.run([eslint, "--print-config", c.relative(sample, base) or str(sample)], base, timeout)
+        try:
+            rules = json.loads(output[output.index("{"):]).get("rules", {})
+        except ValueError:
+            report.result(f"eslint --print-config ({base.name})", code or 1, output)
+            return
+        active = {name for name, value in rules.items()
+                  if (value[0] if isinstance(value, list) and value else value) in (2, "error")}
+        missing = [rule for rule in expected if rule not in active and rule not in off]
+        if missing:
+            report.result(
+                f"kit ESLint rules missing from the project's ESLint config (AG-36, {base.name})", 1,
+                f"{len(missing)} rule(s) of the kit's {profile} config are off, or not errors, for "
+                f"{c.relative(sample, base)}: {', '.join(missing)}.\nMerge them from tool-configs/{profile}/"
+                "eslint.config.mjs of nrx3-foundation (thresholds may differ: only the rule is compared), or, "
+                "if the human agrees to leave one out, list it in eslintRulesOff in "
+                ".claude/nrx3-standards/config.json with the reason.")
 
 
 def check_ts_js_project(base: Path, timeout: int, config: dict, report: Report) -> None:
@@ -192,7 +235,6 @@ def check_sql(files, root, timeout, config, report):
     has_config = (root / ".sqlfluff").exists()
     cmd = [tool, "lint", *rel(files, root)] + ([] if has_config else ["--dialect", config.get("sqlDialect", "tsql")])
     report.result("sqlfluff lint", *c.run(cmd, root, timeout))
-    check_migrations(files, root, timeout, config, report)
 
 
 def check_migrations(files, root, timeout, config, report):
@@ -287,6 +329,8 @@ def scope_of(event: dict, root: Path, timeout: int) -> Scope | None:
 def run_checks(event: dict, config: dict, root: Path, files: list[Path], report: "Report", timeout: int,
                others_busy: bool = False) -> None:
     files = [f for f in files if not c.is_excluded(f, root, config) and not c.is_protected(c.relative(f, root))]
+    generated = [f for f in files if c.is_generated(f, root, config)]
+    files = [f for f in files if f not in generated]
     by_lang: dict[str, list[Path]] = {}
     for file in files:
         lang = c.language_of(file, config)
@@ -308,6 +352,9 @@ def run_checks(event: dict, config: dict, root: Path, files: list[Path], report:
         check_ts_js(by_lang["ts-js"], root, timeout, config, report, project_wide=not others_busy)
     if "sql" in by_lang:
         check_sql(by_lang["sql"], root, timeout, config, report)
+    sql_files = by_lang.get("sql", []) + [f for f in generated if c.language_of(f, config) == "sql"]
+    if sql_files:
+        check_migrations(sql_files, root, timeout, config, report)
     if not files:
         return
     code_files = [f for files_of_lang in by_lang.values() for f in files_of_lang]

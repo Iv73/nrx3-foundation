@@ -91,6 +91,8 @@ DEFAULT_CONFIG = {
     "lintOnEdit": True,
     "askCommands": ["git push"],
     "exclude": [],
+    "generated": [],
+    "eslintRulesOff": {},
 }
 
 # The names knip and dependency-cruiser configurations go by; the stop check uses the project's own.
@@ -233,6 +235,12 @@ def is_kit_instructions(rel_path: str | None) -> bool:
 def glob_regex(pattern: str) -> re.Pattern:
     """The regular expression of a config glob (`**/` any folders, `*` within a name), matched on a relative path."""
     return _glob_to_regex(pattern)
+
+
+def is_generated(path: Path, root: Path, config: dict) -> bool:
+    """Files a tool writes (`generated` in config.json): never formatted or linted; migrations still get Squawk."""
+    rel = relative(path, root)
+    return rel is not None and any(_glob_to_regex(p).match(rel) for p in config.get("generated", []))
 
 
 def is_excluded(path: Path, root: Path, config: dict) -> bool:

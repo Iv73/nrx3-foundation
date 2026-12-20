@@ -1,7 +1,8 @@
 # nrx3 standards: SQLFluff configuration for SQL Server (T-SQL). https://github.com/sqlfluff/sqlfluff
-# Checked with sqlfluff 4.6.1 (tests/tool-configs/tsql/README.md). Install: pip install "sqlfluff==4.6.1"
+# Checked with sqlfluff 4.6.1 (nrx3-foundation repository: tests/tool-configs/tsql/README.md).
+# Install: pip install "sqlfluff==4.6.1"
 # Every rule runs as an error: no rule is listed under "warnings", so any finding makes `sqlfluff lint` exit 1.
-# Each comment names the kit rule (tsql-dev.md, code-quality.md, agent-conduct.md) the setting enforces.
+# Each comment names the kit rule (tsql-dev.md, code-quality.md, AGENTS.md) the setting enforces.
 # "layout" means the layout that tsql-dev.md leaves to SQLFluff (Microsoft publishes no T-SQL layout guide).
 # Change a rule here, as a project decision recorded in an ADR, never file by file.
 
@@ -15,7 +16,7 @@ nocolor = True
 # All rules, minus the exclusions below. Rules SQLFluff disables by default stay off unless enabled further down
 # (CV10, CV13, AL07, PG01, PG02, BQ01: other dialects, or conventions the kit does not want).
 rules = all
-# Excluded, each for a reason checked on real code (tests/tool-configs/tsql/README.md):
+# Excluded, each for a reason checked on real code (nrx3-foundation repository: tests/tool-configs/tsql/README.md):
 # CP02: identifier case is a project naming decision in T-SQL (tsql-dev.md: record it in an ADR); its
 #   "consistent" policy flags the usual dbo.PascalCase mix on every line.
 # CV06: false positive on a top-level IF ... BEGIN ... END; that ends a batch (common in migration scripts), and
@@ -84,7 +85,7 @@ force_enable = True
 [sqlfluff:rules:references.window_alias]
 force_enable = True
 
-# Rules on by default that enforce kit rules (no setting needed; each one proven by tests/tool-configs/tsql/bad/):
+# Rules on by default that enforce kit rules (no setting needed; each one proven in the nrx3-foundation repository):
 # AM04: TSQL-05 (no SELECT *).  TQ01: TSQL-02 (no sp_ prefix).  CV05: TSQL-10 (IS NULL, never = NULL).
 # ST03, ST11, AL05, ST10: AG-16 (unused CTE, unused join, unused alias, condition that is always true).
 # AM01, AM03, AM05, AM06, AM07, RF01, RF02, CV12, AL04, AL08: CQ-15 (ambiguous queries and joins).

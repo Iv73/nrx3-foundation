@@ -24,7 +24,8 @@ code, scope, hidden problems and the Definition of Done are ruled once, in `AGEN
 - **CQ-01** MUST: Names reveal purpose. A reader knows what a variable holds or what a routine does without reading
   its body. [CC] [CLEAN]
 - **CQ-02** [tool: TS, C#, Go] MUST: No magic numbers or unexplained sentinel values. Use named constants that state the meaning and,
-  where relevant, the unit. [CC] [CLEAN]
+  where relevant, the unit. HTTP status codes (`404`) are names in their own right; the TS lint accepts the
+  common ones. [CC] [CLEAN] [RFC9110]
 - **CQ-03** SHOULD: Names are pronounceable and searchable, with no type encodings or prefixes beyond what the
   language file requires. [CLEAN]
 - **CQ-04** SHOULD: Make meaningful distinctions: no `data1` / `data2`, no `info` next to `data` for the same thing.
@@ -38,12 +39,16 @@ code, scope, hidden problems and the Definition of Done are ruled once, in `AGEN
   [CC] [CLEAN]
 - **CQ-07** [tool: Go, Rust] MUST: No boolean parameter that switches the routine's mode. Split the routine, or use an enum or a
   named option. [CC] [CLEAN]
-- **CQ-08** [tool: Rust, TS] SHOULD: Keep parameter lists short. Group parameters that travel together into a type. [CC] [CLEAN]
+- **CQ-08** [tool: Rust, TS] SHOULD: Keep parameter lists short. Group parameters that travel together into a type.
+  The tools refuse more than 7 parameters (Clippy's default). [CC] [CLEAN]
 - **CQ-09** MUST: No hidden side effects. A routine does what its name says and nothing a caller would not expect.
   [CC] [CLEAN]
-- **CQ-10** [tool: Rust, TS] SHOULD: Prefer guard clauses to deep nesting, so the normal path is easy to find. [CC]
+- **CQ-10** [tool: Rust, TS] SHOULD: Prefer guard clauses to deep nesting, so the normal path is easy to find. The
+  tools refuse more than 4 nested blocks inside a routine (Clippy's setting is 5 because it counts the body). [CC]
 - **CQ-11** [tool: Rust, TS] SHOULD: Keep routines small. Split a routine that mixes setup, validation, computation and side
-  effects. [CC] [CLEAN]
+  effects. The tools refuse a routine over 60 lines, blank lines and comments not counted in TS; a component in a
+  JSX or TSX file gets 100, since formatted markup takes one line per attribute (kit choice). Tests are not
+  measured. [CC] [CLEAN] [nrx3]
 
 ## Data and control flow
 
@@ -120,7 +125,9 @@ code, scope, hidden problems and the Definition of Done are ruled once, in `AGEN
   name states that behaviour as one clause (no "and", nor its equivalent in the tests' configured language), and its
   assertions all serve it. A data table (`it.each`, `[Theory]`, table-driven test) is one behaviour over several
   inputs. A test that uses a shared resource (database, port, folder, queue) gets its own instance or its own data
-  for each run, so two runs at once cannot change each other's results. [CLEAN] [DORA-TDM]
+  for each run, so two runs at once cannot change each other's results. In TS the lint refuses more than 3
+  assertions in a unit test and 5 in an end-to-end journey (kit choice; a project raises them only by an ADR).
+  [CLEAN] [DORA-TDM] [nrx3]
 - **CQ-34** SHOULD: Test normal, boundary and invalid inputs. [CC]
 
 ## User interface
@@ -134,7 +141,8 @@ or AA, for example) is a human decision recorded in an ADR; the rules below hold
   `CultureInfo` in .NET, an ICU or CLDR library elsewhere), and every visible text comes from the translations.
   Adding a language then changes only the module and the translations. [W3C-INTL] [nrx3]
 - **CQ-37** [tool, partly: React, Angular] MUST: Every image has a text alternative, every form control has a label,
-  every action works with the keyboard alone, and ARIA roles and attributes are valid and complete. [WCAG22]
+  every action works with the keyboard alone, and ARIA roles and attributes are valid and complete. The lint checks
+  HTML elements in React and Angular templates, not React Native components. [WCAG22]
 - **CQ-38** MUST: A message shown without moving the focus (a refusal, a warning, a confirmation, a result count) is
   announced to screen readers: `role="alert"` for an error or an urgent warning, `role="status"` for the rest (its
   container is in the page before the message is put in it). A refused field is marked invalid and its error is

@@ -11,6 +11,7 @@ excluded_rules = [
     "prefer-text-field",
 ]
 
+# This setting describes the migration tool; it does not make Squawk run before the project is released.
 # Many migration tools run each file in a transaction; Squawk then knows that an index on a table created in the same
 # file blocks nobody. Set it to false if the project's tool does not. A file the tool runs outside a transaction (for
 # CREATE INDEX CONCURRENTLY) says so on the line before the statement:

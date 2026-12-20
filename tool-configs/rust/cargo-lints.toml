@@ -1,4 +1,4 @@
-# NRX3 standards: Rust and Clippy lint levels, for Cargo.toml.
+# nrx3 standards: Rust and Clippy lint levels, for Cargo.toml.
 #
 # Copy the two tables below into the crate's Cargo.toml. In a workspace, put them in the root Cargo.toml as
 # [workspace.lints.rust] and [workspace.lints.clippy], and add `[lints]` + `workspace = true` to each member.

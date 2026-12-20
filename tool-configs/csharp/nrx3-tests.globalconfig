@@ -1,4 +1,4 @@
-# NRX3 standards: analyzer severities that differ in test projects (IsTestProject = true). Directory.Build.targets
+# nrx3 standards: analyzer severities that differ in test projects (IsTestProject = true). Directory.Build.targets
 # adds this file to test projects only. Its level is above .globalconfig, so these lines win.
 is_global = true
 global_level = 200

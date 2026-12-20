@@ -52,8 +52,8 @@ and dependency-cruiser before you stop. Rules marked `[tool]` are theirs.
   uninstalled). [GTS]
 - **TS-18** SHOULD: Pass an arrow function as a callback rather than a named function, unless the callee's
   arguments are certain. [GTS]
-- **TS-19** SHOULD: Keep functions small and focused; past about 40 lines, look for a split that does not hurt
-  readability. [GTS]
+- **TS-19** SHOULD: Keep functions small and focused, and look for a split that does not hurt readability well
+  before the limit the lint enforces (CQ-11: 60 lines, 100 for a component in a JSX or TSX file). [GTS]
 - **TS-20** [tool, partly] MUST: Getters are pure (no observable side effect). Parameter initializers have no side effects. Use rest
   parameters, never `arguments`. [GTS]
 

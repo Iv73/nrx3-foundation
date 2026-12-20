@@ -19,4 +19,13 @@ describe('isAwaitingPayment', () => {
   ])('is $expected for a $status invoice', ({ status, expected }) => {
     expect(isAwaitingPayment(status)).toBe(expected);
   });
+
+  it('finds no invoice awaiting payment among drafts and paid ones', () => {
+    const statuses = [InvoiceStatus.DRAFT, InvoiceStatus.PAID];
+
+    const awaiting =
+      statuses.find((status) => isAwaitingPayment(status)) ?? null;
+
+    expect(awaiting).toBeNull();
+  });
 });

@@ -1,4 +1,4 @@
-# NRX3 standards: rustfmt configuration.
+# nrx3 standards: rustfmt configuration.
 # Google's Rust Style Guide (https://google.github.io/styleguide/rustguide.html) lists these rustfmt options.
 # Only max_width works on stable Rust; the others are unstable rustfmt options and stay commented out
 # (rust-dev.md, RS-21: no unstable features).

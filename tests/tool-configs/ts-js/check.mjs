@@ -4,7 +4,9 @@
 //   ESLint must report exactly those rules for that file, no fewer, no more.
 // - bad/<tool>/<case>/: files laid over a copy of good/, plus case.json {"run": [tool, ...args], "expect": [text]};
 //   the tool must fail and print every expected text.
-// Usage: node check.mjs [--work <dir>] [--profile ts-js|react|angular]... (default: every profile)
+// - the rules the kit's config turns on for a source file must match template/claude/nrx3-standards/eslint-rules.json,
+//   which the stop hook uses to find kit rules a project's own ESLint config lacks (AG-36); --write-rules rewrites it.
+// Usage: node check.mjs [--work <dir>] [--profile ts-js|react|angular]... [--write-rules] (default: every profile)
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -126,9 +128,53 @@ const GOOD_RUNS = [
   ['depcruise', ['src', '--config', '.dependency-cruiser.cjs']],
 ];
 
+const RULES_FILE = resolve(
+  here,
+  '../../../template/claude/nrx3-standards/eslint-rules.json',
+);
+const rulesList = existsSync(RULES_FILE)
+  ? JSON.parse(readFileSync(RULES_FILE, 'utf8'))
+  : {};
+/** The file kinds the hook compares: a source file, and a component file where the profile has one. */
+const PROBES = { 'ts-js': ['ts'], react: ['ts', 'tsx'], angular: ['ts'] };
+
+/** The rules the kit's config turns on, as errors, for a source file of each kind. */
+function checkRules(profile, dir) {
+  const found = {};
+  for (const kind of PROBES[profile]) {
+    const { code, out } = run(dir, 'eslint', [
+      '--print-config',
+      `src/nrx3-rule-probe.${kind}`,
+    ]);
+    if (code !== 0) {
+      fail(`eslint --print-config (${kind}) exited ${String(code)}\n${out}`);
+      return;
+    }
+    const rules = JSON.parse(out.slice(out.indexOf('{'))).rules ?? {};
+    found[kind] = Object.entries(rules)
+      .filter(([, value]) =>
+        [2, 'error'].includes(Array.isArray(value) ? value[0] : value),
+      )
+      .map(([name]) => name)
+      .sort();
+  }
+  if (args.includes('--write-rules')) {
+    rulesList[profile] = found;
+    writeFileSync(RULES_FILE, `${JSON.stringify(rulesList, null, 2)}\n`);
+    console.log(`  ok   eslint-rules.json written (${profile})`);
+  } else if (JSON.stringify(rulesList[profile]) === JSON.stringify(found)) {
+    console.log(`  ok   eslint-rules.json matches the config (${profile})`);
+  } else {
+    fail(
+      `eslint-rules.json is out of step with ${PROFILES[profile].eslint}: run with --write-rules`,
+    );
+  }
+}
+
 function checkGood(profile) {
   console.log(`[${profile}] good/`);
   const dir = project(profile, 'good');
+  checkRules(profile, dir);
   for (const [tool, toolArgs] of GOOD_RUNS) {
     const { code, out, seconds } = run(dir, tool, toolArgs);
     if (code === 0) {
